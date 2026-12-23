@@ -1,0 +1,9 @@
+node_modules
+android
+data
+backups
+.git
+.github
+server/storage
+*.apk
+.env
