@@ -1,0 +1,418 @@
+name: Build & Package PRISME
+
+# Ce fichier fait TOUT (aucun autre fichier de workflow n'est nécessaire) :
+#  1) Fabrication de PRISME : fichier HTML, ZIP, installateur Windows (.exe), APK Android (téléphones et tablettes), Mac (.dmg) et Linux (.AppImage).
+#     Le numéro de VERSION change AUTOMATIQUEMENT à chaque fabrication : V2.0.1, V2.0.2, V2.0.3…
+#     Le build ÉCHOUE si le numéro de version est absent ou invalide, et si la clé de signature Android est absente
+#     (une clé différente à chaque fois obligerait les utilisateurs à désinstaller l'application et leur ferait perdre leurs données).
+#  2) Création (une seule fois) de la clé de signature Android : Run workflow > cochez « Créer la clé Android ».
+#     La clé est rangée dans un coffre privé du dépôt (brouillon de release invisible du public) : aucun secret à saisir.
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ 'VERSION', '**.md' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numéro de version (ex. V2.1.0). Laissez VIDE pour passer automatiquement à la version suivante (V2.0.1, V2.0.2…)."
+        required: false
+        default: ""
+      creer_cle_android:
+        description: "À cocher UNE SEULE FOIS : crée la clé de signature Android (rien d'autre n'est fabriqué dans ce cas)."
+        type: boolean
+        default: false
+      inclure_mac:
+        description: "Fabriquer aussi l'application Mac (.dmg). Facultatif : les machines Mac de GitHub sont souvent saturées et peuvent faire attendre 15 minutes."
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prisme-build
+  cancel-in-progress: false
+
+jobs:
+  cle:
+    name: Clé de signature Android (une seule fois)
+    if: ${{ inputs.creer_cle_android == true }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLE_EXISTE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Contrôles
+        run: |
+          if [ "$CLE_EXISTE" = "true" ]; then
+            echo "::error::Une clé de signature existe déjà (secrets ANDROID_*). Elle est utilisée telle quelle : ne la remplacez pas, vos utilisateurs perdraient leurs données. Lancez simplement la fabrication normale (sans cocher « Créer la clé Android »)."
+            exit 1
+          fi
+          N="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '[.[] | select(.draft and .name=="PRISME-cle-de-signature-PRIVEE")] | length' | awk '{s+=$1} END{print s+0}')"
+          if [ "$N" != "0" ]; then
+            echo "::error::La clé de signature existe déjà dans le coffre privé du dépôt (Releases > brouillon PRISME-cle-de-signature-PRIVEE). Ne la remplacez pas : vos utilisateurs perdraient leurs données. Lancez simplement la fabrication normale (sans cocher « Créer la clé Android »)."
+            exit 1
+          fi
+      - name: Créer la clé et la ranger dans le coffre privé du dépôt (rien n'est affiché)
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/cle"; mkdir -p "$D"; cd "$D"
+          PASS="$(openssl rand -hex 16)"
+          echo "::add-mask::$PASS"
+          keytool -genkeypair -keystore prisme.jks -alias prisme -keyalg RSA -keysize 2048 -validity 12000 \
+            -storepass "$PASS" -keypass "$PASS" -dname "CN=PRISME, OU=BAK_DEV_APPLI, O=BAK_DEV_APPLI, C=CI" > /dev/null 2>&1
+          base64 -w0 prisme.jks > prisme.jks.b64
+          echo "::add-mask::$(cat prisme.jks.b64)"
+          printf '%s' "$PASS" > prisme.pass
+          gh release create "cle-signature-privee" prisme.jks.b64 prisme.pass --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "PRISME-cle-de-signature-PRIVEE" --notes "NE JAMAIS PUBLIER NI SUPPRIMER. Brouillon visible de vous seul : il contient la clé qui signe l'application Android. Les mises à jour des utilisateurs en dépendent." > /dev/null
+          N="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '[.[] | select(.draft and .name=="PRISME-cle-de-signature-PRIVEE")] | length' | awk '{s+=$1} END{print s+0}')"
+          [ "$N" = "1" ] || { echo "::error::Le coffre n'a pas pu être créé."; exit 1; }
+          {
+            echo "## ✅ Clé de signature Android créée"
+            echo
+            echo "Elle est rangée dans un **coffre privé** du dépôt : Releases > brouillon « PRISME-cle-de-signature-PRIVEE » (visible de vous seul, jamais dans les journaux). Rien d'autre à configurer."
+            echo
+            echo "- **Ne publiez jamais** ce brouillon et **ne le supprimez jamais**."
+            echo "- Conseil : téléchargez ses 2 fichiers (prisme.jks.b64 et prisme.pass) et rangez-les hors ligne, en copie de secours."
+            echo "- Prochaine étape : Run workflow **sans** cocher « Créer la clé Android », champ version vide."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  version:
+    name: Numéro de version
+    if: ${{ inputs.creer_cle_android != true }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      code: ${{ steps.v.outputs.code }}
+      sha: ${{ steps.v.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier que tous les fichiers du projet sont présents
+        run: |
+          MANQUE=""
+          for f in VERSION package.json capacitor.config.json tools/stamp.sh distribution/LISEZ-MOI-INSTALLATION.txt \
+                   desktop/package.json desktop/main.js \
+                   www/index.html www/config.js www/catalogue.js www/travail.js www/admin-embed.js www/sw.js www/manifest.webmanifest \
+                   www/icon-192.png www/qr-wave.jpg www/qr-om.jpg www/logo-prisme.jpg www/logo-prisme-complet.jpg; do
+            [ -f "$f" ] || MANQUE="$MANQUE $f"
+          done
+          if [ -n "$MANQUE" ]; then
+            echo "::error::Fichiers manquants dans le dépôt :$MANQUE"
+            echo "::error::Importez-les depuis PRISME.zip (Add file > Upload files, en gardant les dossiers), puis relancez. Aucun numéro de version n'a été consommé."
+            exit 1
+          fi
+          echo "Tous les fichiers du projet sont présents."
+      - name: Calculer la nouvelle version
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          RE='^V[0-9]+\.[0-9]+\.[0-9]+$'
+          if [ ! -f VERSION ]; then
+            echo "::error::Le fichier VERSION est introuvable. Créez-le à la racine avec la dernière version publiée (ex. V2.0.0)."; exit 1
+          fi
+          CURRENT="$(tr -d ' \r\n' < VERSION)"
+          if ! [[ "$CURRENT" =~ $RE ]]; then
+            echo "::error::VERSION contient « $CURRENT » : format attendu V2.0.0 (V, puis 3 nombres séparés par des points)."; exit 1
+          fi
+          INPUT="$(printf '%s' "${INPUT_VERSION:-}" | tr -d ' \r\n')"
+          if [ -n "$INPUT" ]; then
+            if ! [[ "$INPUT" =~ $RE ]]; then
+              echo "::error::Numéro de version saisi « $INPUT » invalide : format attendu V2.1.0."; exit 1
+            fi
+            NEW="$INPUT"
+          else
+            IFS=. read -r MAJ MIN PAT <<< "${CURRENT#V}"
+            NEW="V${MAJ}.${MIN}.$((PAT+1))"
+          fi
+          tag_existe() { git ls-remote --tags origin "refs/tags/$1" | grep -q .; }
+          if [ -z "$INPUT" ]; then
+            while tag_existe "$NEW"; do
+              IFS=. read -r MAJ MIN PAT <<< "${NEW#V}"; NEW="V${MAJ}.${MIN}.$((PAT+1))"
+            done
+          elif tag_existe "$NEW"; then
+            echo "::error::La version $NEW existe déjà dans les Releases."; exit 1
+          fi
+          if [ "$NEW" = "$CURRENT" ] || [ "$(printf '%s\n%s\n' "${CURRENT#V}" "${NEW#V}" | sort -V | tail -1)" != "${NEW#V}" ]; then
+            echo "::error::La nouvelle version $NEW doit être supérieure à la version actuelle $CURRENT."; exit 1
+          fi
+          IFS=. read -r A B C <<< "${NEW#V}"
+          CODE=$((A*1000000 + B*1000 + C))
+          { echo "version=$NEW"; echo "code=$CODE"; echo "sha=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+          echo "### PRISME $NEW (dernière version enregistrée : $CURRENT)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Le numéro sera enregistré dans le dépôt seulement si la fabrication réussit." >> "$GITHUB_STEP_SUMMARY"
+
+  html:
+    name: Fichier HTML et ZIP
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ANNOUNCE_URL: ${{ vars.ANNOUNCE_URL }}
+      SYNC_URL: ${{ vars.SYNC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Appliquer la version
+        run: tr -d '\r' < tools/stamp.sh | bash
+      - name: Assembler le fichier HTML et le ZIP
+        run: |
+          mkdir -p dist pkg
+          python3 - <<'PY'
+          import re, base64, os
+          W = "www/"
+          h = open(W + "index.html", encoding="utf8").read()
+          h = h.replace('<script src="config.js"></script>', "<script>\n" + open(W + "config.js", encoding="utf8").read() + "</script>")
+          h = h.replace('<script src="catalogue.js"></script>', "<script>\n" + open(W + "catalogue.js", encoding="utf8").read() + "</script>")
+          h = h.replace('<script src="travail.js"></script>', "<script>\n" + open(W + "travail.js", encoding="utf8").read() + "</script>")
+          h = h.replace('<script src="admin-embed.js"></script>', "<script>\n" + open(W + "admin-embed.js", encoding="utf8").read() + "</script>")
+          h = re.sub(r'<link rel="manifest"[^>]*>\n?', '', h)
+          for n in ("qr-wave.jpg", "qr-om.jpg", "logo-prisme.jpg", "logo-prisme-complet.jpg"):
+              h = h.replace(n, "data:image/jpeg;base64," + base64.b64encode(open(W + n, "rb").read()).decode())
+          ico = base64.b64encode(open(W + "icon-192.png", "rb").read()).decode()
+          h = h.replace('<link rel="icon" href="icon-192.png">', '<link rel="icon" href="data:image/png;base64,' + ico + '">').replace('<link rel="apple-touch-icon" href="icon-192.png">', '')
+          open("dist/PRISME-" + os.environ["VERSION"] + ".html", "w", encoding="utf8").write(h)
+          PY
+          cp "dist/PRISME-${VERSION}.html" pkg/PRISME.html
+          cp distribution/LISEZ-MOI-INSTALLATION.txt pkg/
+          (cd pkg && zip -r "../dist/PRISME-${VERSION}.zip" .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisme-html-zip
+          path: dist/PRISME-*
+
+  windows:
+    name: Installateur Windows (.exe)
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ANNOUNCE_URL: ${{ vars.ANNOUNCE_URL }}
+      SYNC_URL: ${{ vars.SYNC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Appliquer la version
+        run: tr -d '\r' < tools/stamp.sh | bash
+      - name: Copier l'application dans le projet PC
+        run: cp -r www desktop/www
+      - name: Installer les outils
+        working-directory: desktop
+        run: |
+          npm pkg set version="${VERSION#V}"
+          npm install
+      - name: Fabriquer le programme d'installation
+        working-directory: desktop
+        run: npx electron-builder --win nsis --publish never
+      - name: Nommer le fichier avec la version
+        run: mv desktop/dist/PRISME-Installation.exe "desktop/dist/PRISME-${VERSION}-Installation.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisme-windows
+          path: desktop/dist/*.exe
+
+  android:
+    name: Application Android (APK)
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      VERSION_CODE: ${{ needs.version.outputs.code }}
+      ANNOUNCE_URL: ${{ vars.ANNOUNCE_URL }}
+      SYNC_URL: ${{ vars.SYNC_URL }}
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Appliquer la version
+        run: tr -d '\r' < tools/stamp.sh | bash
+      - name: Installer les outils
+        run: npm install
+      - name: Créer le projet Android
+        run: npx cap add android
+      - name: Conserver les données de l'utilisateur (sauvegarde Android et question à la désinstallation)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:allowBackup="false"/android:allowBackup="true"/' "$M"
+          grep -q 'android:allowBackup=' "$M" || sed -i 's/<application/<application android:allowBackup="true"/' "$M"
+          grep -q 'hasFragileUserData' "$M" || sed -i 's/<application/<application android:hasFragileUserData="true"/' "$M"
+          grep -q 'android:allowBackup="true"' "$M" && grep -q 'android:hasFragileUserData="true"' "$M" || { echo "::error::Impossible d'activer la conservation des données dans AndroidManifest.xml"; exit 1; }
+      - name: Numéro de version Android
+        run: |
+          F=android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/; s/versionName \"[^\"]*\"/versionName \"${VERSION#V}\"/" "$F"
+          grep -q "versionCode ${VERSION_CODE}" "$F" && grep -q "versionName \"${VERSION#V}\"" "$F" || { echo "::error::Version Android non appliquée dans build.gradle"; exit 1; }
+      - name: Générer l'icône de l'application
+        continue-on-error: true
+        run: npx capacitor-assets generate --android
+      - name: Intégrer l'application
+        run: npx cap sync android
+      - name: Récupérer la clé de signature (secrets, sinon coffre privé du dépôt)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KS_B64:-}" ]; then echo "Clé : secrets du dépôt."; exit 0; fi
+          R="repos/$GITHUB_REPOSITORY"
+          asset() { gh api "$R/releases?per_page=100" --paginate --jq ".[] | select(.draft and .name==\"PRISME-cle-de-signature-PRIVEE\") | .assets[] | select(.name==\"$1\") | .id" | head -1; }
+          IDK="$(asset prisme.jks.b64)"; IDP="$(asset prisme.pass)"
+          if [ -n "$IDK" ] && [ -n "$IDP" ]; then
+            gh api -H "Accept: application/octet-stream" "$R/releases/assets/$IDK" > "$RUNNER_TEMP/ks.b64"
+            gh api -H "Accept: application/octet-stream" "$R/releases/assets/$IDP" > "$RUNNER_TEMP/ks.pass"
+            echo "::add-mask::$(cat "$RUNNER_TEMP/ks.pass")"
+            echo "Clé : coffre privé du dépôt."
+          fi
+      - name: Compiler et signer l'APK
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -z "${KS_B64:-}" ] && [ -s "$RUNNER_TEMP/ks.b64" ] && [ -s "$RUNNER_TEMP/ks.pass" ]; then
+            KS_B64="$(cat "$RUNNER_TEMP/ks.b64")"; KS_PASS="$(cat "$RUNNER_TEMP/ks.pass")"; KS_ALIAS=prisme; export KS_PASS KS_ALIAS
+          fi
+          if [ -n "${KS_B64:-}" ]; then
+            ./gradlew assembleRelease
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/prisme.jks"
+            BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/prisme.jks" --ks-pass env:KS_PASS --ks-key-alias "${KS_ALIAS:-prisme}" --key-pass env:KS_PASS --out "../PRISME-${VERSION}.apk" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" verify "../PRISME-${VERSION}.apk"
+          else
+            echo "::error::Clé de signature Android absente. Sans elle, les utilisateurs devraient DÉSINSTALLER l'application pour la mettre à jour et PERDRAIENT leurs données. Faites une seule fois : Actions > Run workflow > cochez « Créer la clé Android » (un clic, rien d'autre à configurer), puis relancez la fabrication normale."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisme-apk
+          path: PRISME-*.apk
+
+  mac:
+    name: Application Mac (.dmg)
+    needs: version
+    if: ${{ inputs.inclure_mac == true }}
+    runs-on: macos-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ANNOUNCE_URL: ${{ vars.ANNOUNCE_URL }}
+      SYNC_URL: ${{ vars.SYNC_URL }}
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Appliquer la version
+        run: tr -d '\r' < tools/stamp.sh | bash
+      - name: Copier l'application dans le projet
+        run: cp -r www desktop/www
+      - name: Installer les outils
+        working-directory: desktop
+        run: |
+          npm pkg set version="${VERSION#V}"
+          npm install
+      - name: Fabriquer le programme
+        working-directory: desktop
+        run: npx electron-builder --mac dmg --universal --publish never
+      - name: Nommer le fichier avec la version
+        run: mv desktop/dist/PRISME-Installation.dmg "desktop/dist/PRISME-${VERSION}-Mac.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisme-mac
+          path: desktop/dist/*.dmg
+
+  linux:
+    name: Application Linux (.AppImage)
+    needs: version
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ANNOUNCE_URL: ${{ vars.ANNOUNCE_URL }}
+      SYNC_URL: ${{ vars.SYNC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Appliquer la version
+        run: tr -d '\r' < tools/stamp.sh | bash
+      - name: Copier l'application dans le projet
+        run: cp -r www desktop/www
+      - name: Installer les outils
+        working-directory: desktop
+        run: |
+          npm pkg set version="${VERSION#V}"
+          npm install
+      - name: Fabriquer le programme
+        working-directory: desktop
+        run: npx electron-builder --linux AppImage --publish never
+      - name: Nommer le fichier avec la version
+        run: mv desktop/dist/PRISME-Installation.AppImage "desktop/dist/PRISME-${VERSION}-Linux.AppImage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisme-linux
+          path: desktop/dist/*.AppImage
+
+  release:
+    name: Publication des fichiers (si possible)
+    needs: [version, html, windows, android, mac, linux]
+    if: ${{ !cancelled() && needs.html.result == 'success' && needs.windows.result == 'success' && needs.android.result == 'success' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: fichiers
+          merge-multiple: true
+      - name: Créer la « Release » GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          gh release create "$VERSION" fichiers/* --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "PRISME $VERSION" --notes "Fichiers de la version $VERSION - APK Android (téléphone, tablette), ZIP et HTML (tout navigateur), installateur Windows, Mac (.dmg), Linux (.AppImage)."
+      - uses: actions/checkout@v4
+      - name: Enregistrer le numéro de version dans le dépôt (seulement après réussite)
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "$VERSION" > VERSION
+          git add VERSION
+          git commit -m "Version $VERSION [skip ci]" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 3
+          done
+          echo "::warning::Le numéro n'a pas pu être enregistré dans VERSION : la prochaine fabrication prendra le numéro suivant libre."
