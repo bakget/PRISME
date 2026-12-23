@@ -1,0 +1,11 @@
+node_modules
+android
+desktop/node_modules
+desktop/dist
+desktop/www
+*.apk
+*.exe
+*.dmg
+*.AppImage
+admin/
+keys.json
