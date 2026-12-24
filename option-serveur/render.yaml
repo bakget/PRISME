@@ -1,0 +1,18 @@
+# Déploiement Render.com (https://render.com) — "New > Blueprint" sur votre dépôt GitHub
+services:
+  - type: web
+    name: iepp-ci
+    runtime: node
+    plan: starter          # le plan gratuit efface les données à chaque redémarrage : prenez un plan avec disque
+    startCommand: node server/server.js
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false         # à saisir vous-même dans Render (mot de passe fort)
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "1"
+    disk:
+      name: iepp-data
+      mountPath: /data
+      sizeGB: 1

@@ -1,0 +1,20 @@
+{
+  "name": "iepp-cote-divoire",
+  "version": "1.0.0",
+  "private": true,
+  "description": "R\u00e9f\u00e9rentiel IEPP C\u00f4te d'Ivoire (site + APK)",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/assets": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

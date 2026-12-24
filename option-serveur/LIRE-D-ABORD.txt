@@ -1,0 +1,2 @@
+Version AVEC serveur (optionnelle). Pour l'utiliser : voir DEPLOIEMENT.md dans ce dossier.
+Cette version n'est PAS nécessaire pour l'application sans serveur (dossier parent).
