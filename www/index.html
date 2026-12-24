@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2f6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PRISME">
+<meta name="description" content="PRISME — Plateforme de Ressources de l'IEPP pour les Services, Missions et Écoles en Côte d'Ivoire">
+<script src="config.js"></script>
+<script src="catalogue.js"></script>
+<script src="travail.js"></script>
+<script src="admin-embed.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PRISME — Plateforme de Ressources de l'IEPP</title>
+<style>
+:root{--o:#c2410c;--o2:#ea580c;--g:#065f46;--bg:#f8fafc;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,#0b2f6b,#14498f 62%,#0a7a3d);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 28px}
+.w{max-width:1080px;margin:0 auto}
+.kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#bfdbfe;margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(22px,5vw,36px);line-height:1.15;margin:6px 0}
+.sub{margin:0;color:#dbeafe;font-size:14px}
+.intro{max-width:700px;color:#eff6ff;font-size:14px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 14px}
+.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#dbeafe}
+main{padding:16px}
+.bar{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+@media(min-width:760px){.bar{flex-direction:row;align-items:center}}
+.pg{flex:1}.pg .l{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#475569}
+.pg .l em{color:var(--o);font-style:normal}
+.track{height:8px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ea580c,#16a34a);transition:width .3s}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;min-width:0;flex:1 1 180px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--o2);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600}
+.btn.alt{background:#fff;color:#334155;border:1px solid #cbd5e1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:#e2e8f0;border-radius:12px;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;padding:8px 14px;border-radius:9px;font-size:14px;color:#334155}
+.tab.on{background:var(--o2);color:#fff;font-weight:600}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#334155;padding:0 4px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.ch{color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px;flex:none}
+.ch h2{font-size:16px;margin:0;line-height:1.25}.ch small{opacity:.85;font-size:12px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;padding:14px 16px;border-top:1px solid #f1f5f9;cursor:pointer}
+li:hover{background:#f8fafc}
+.cb{width:22px;height:22px;border:2px solid #cbd5e1;border-radius:50%;flex:none;margin-top:1px;display:grid;place-items:center;color:#fff;font-size:13px}
+li.done .cb{background:var(--o2);border-color:var(--o2)}
+li.done .t{text-decoration:line-through;color:#94a3b8}
+.t{font-weight:600;font-size:14px}.d{font-size:12px;color:var(--mu);margin:3px 0 0}
+.tag{font-size:11px;border:1px solid;border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap;font-weight:500}
+.empty{text-align:center;padding:50px 16px;background:#fff;border:2px dashed #cbd5e1;border-radius:16px;color:var(--mu)}
+footer{text-align:center;font-size:12px;color:var(--mu);padding:24px 16px 40px;border-top:1px solid var(--bd);margin-top:20px}
+footer b{color:#475569}
+#inst{display:none}
+#gate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#0b2f6b,#14498f 62%,#0a7a3d);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 24px;display:none}
+.gc{max-width:460px;margin:0 auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.gc h2{font-family:Georgia,serif;margin:0 0 4px;font-size:22px}.gc p{margin:6px 0;font-size:14px;color:#475569}
+.gc label{display:block;font-size:13px;font-weight:600;margin:12px 0 3px;color:#334155}.gc input,.gc select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.gc .btn{width:100%;margin-top:14px;padding:12px}.gt{display:flex;flex-wrap:wrap;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px;margin:14px 0 4px}
+.gt button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;color:#334155}.gt button.on{background:var(--o2);color:#fff}
+.gc p.err,.acard p.err{color:#b91c1c}.gc p.okt{margin:4px 0;font-size:13px}
+.err{color:#b91c1c;font-weight:600;font-size:14px;min-height:20px}.pay{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin:12px 0;font-size:14px}
+.pay b.pr{font-size:22px;color:#c2410c;display:block}.okc{background:#dcfce7;border:1px solid #86efac;border-radius:12px;padding:14px;text-align:center;margin:10px 0}
+.okc code{display:block;font-size:24px;font-weight:800;letter-spacing:.06em;margin:6px 0;user-select:all}.bar2{display:none;font-size:12px;color:#fff;background:#065f46;padding:6px 12px;text-align:center}
+.circ{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;font-size:14px;display:none}.circ:not(:empty){display:block}
+.circ code{background:#fff;color:#9a3412;padding:2px 8px;border-radius:6px;font-weight:800;user-select:all}
+.dash{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}.dash h3{margin:0 0 10px;font-size:15px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.dc{text-align:left;background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;color:var(--tx)}.dc:hover{border-color:var(--o2)}
+.ic2{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px}.dc small{color:var(--mu);font-size:12px}.dc>span:nth-of-type(2){font-size:13px;color:#475569}
+.st.active{color:#166534!important;font-weight:600}.st.pending{color:#b45309!important;font-weight:600}.by{font-size:11px;color:#16a34a;margin:3px 0 0;font-weight:600}.okt{font-size:13px;font-weight:600;margin:4px 0;min-height:18px}
+
+.net{border-radius:12px;padding:9px 14px;font-size:13px;margin-bottom:12px;border:1px solid}
+.net.on{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.net.off{background:#fff7ed;border-color:#fed7aa;color:#9a3412}.net.sync{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.vnav{display:flex;gap:8px;margin-bottom:12px}.vnav:empty{display:none}
+.vb{flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:#fff;font-weight:700;color:#334155}.vb.on{background:var(--o2);color:#fff;border-color:var(--o2)}
+.amt{background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff;border-radius:14px;padding:14px;text-align:center;margin:12px 0}.amt b{display:block;font-size:32px;line-height:1.2}.amt small{opacity:.92;font-size:13px}
+.pm{display:flex;gap:6px;flex-wrap:wrap}.pm button{flex:1 1 90px;padding:11px 6px;border:2px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:700;color:#334155}.pm button.on{border-color:var(--o2);background:#fff7ed;color:#9a3412}
+.pbox{background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+.pbox .num{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:20px;font-weight:800;letter-spacing:.03em}
+.pbox .btn{width:auto!important;margin:6px 6px 0 0!important;padding:9px 12px!important;font-size:14px;display:inline-block;text-decoration:none;text-align:center}.pbox a.pl{background:#16a34a;color:#fff}
+.qr{width:230px;max-width:75%;display:block;margin:8px auto;border-radius:12px;border:1px solid var(--bd)}.hint{font-size:12px;color:#64748b}.gc h4{margin:18px 0 0;font-size:15px}
+.acard{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}.acard h3{margin:0 0 8px;font-size:16px}
+.acard label{display:block;font-size:13px;font-weight:600;margin:10px 0 2px;color:#334155}.acard input,.acard select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.afile{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9}.afile .m{flex:1;min-width:0}.afile .m b{display:block;font-size:14px;overflow-wrap:anywhere}.afile small{color:var(--mu);font-size:12px}
+.afile .btn{padding:8px 11px}.ybar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ybar select{width:auto}
+@media(min-width:1000px){#arch{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#arch .acard{margin-bottom:0}#arch>.acard:first-child,#arch>.empty{grid-column:1/-1}}
+.brand{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand .logo{background:#fff;border-radius:18px;padding:6px 12px;box-shadow:0 6px 18px rgba(0,0,0,.25);flex:none}.brand .logo img{height:78px;display:block}
+.brand h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:.04em}.brand .sub{margin:4px 0 0;max-width:640px}
+.copy{margin:18px auto 6px;padding:14px 12px;border-top:1px solid var(--bd);font-size:13px;color:#334155;line-height:1.55;max-width:560px}.copy p{margin:2px 0}.copy a{color:#1d4ed8;font-weight:600;text-decoration:none}.copy .cr{margin-top:8px;font-size:12px;color:#64748b}
+.gcopy{border:0;color:#e0ecff;text-align:center;margin-top:14px}.gcopy a{color:#fff;text-decoration:underline}.gcopy .cr{color:#bfdbfe}
+.send{display:flex;gap:8px;flex-wrap:wrap}.send .btn{flex:1 1 140px;margin-top:14px}
+.gc .gt{display:grid;grid-template-columns:repeat(6,1fr)}.gc .gt button{font-size:14px;padding:9px 4px}.gc .gt button:nth-child(-n+3){grid-column:span 2}.gc .gt button:nth-child(n+4){grid-column:span 3}
+.gc.wide{max-width:980px}.admf{width:100%;height:78vh;min-height:560px;border:0;border-radius:12px;background:#f1f5f9;margin-top:10px}
+.glogo{display:block;margin:0 auto 6px;width:min(230px,70%);height:auto}
+@media(max-width:520px){.brand .logo img{height:64px}}
+@media print{.vnav{display:none}}
+
+/* ---- Annonce de mise à jour ---- */
+#ann:empty{display:none}.gated #ann{display:none}
+.ann{background:linear-gradient(135deg,#f97316,#ea580c 55%,#c2410c);color:#fff;border-bottom:4px solid #fbbf24;box-shadow:0 6px 18px rgba(0,0,0,.25);padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;position:relative;z-index:70}
+.ann-w{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:flex-start}
+.ann-i{font-size:34px;line-height:1;animation:annp 1.8s ease-in-out infinite}@keyframes annp{50%{transform:scale(1.14) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.ann-i{animation:none}}
+.ann-b{min-width:0}.ann-t{font-size:18px;display:block;font-family:Georgia,serif}.ann p{margin:4px 0}.ann-v{font-size:14px;opacity:.95}.ann-m{font-size:15px;white-space:pre-line}
+.ann-l{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.ann-l a{background:#fff;color:#9a3412;font-weight:800;padding:11px 15px;border-radius:12px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}.ann-l a:active{transform:scale(.97)}
+.ann-n{font-size:12px;opacity:.9}
+#gann .ann{max-width:460px;margin:0 auto 12px;border-radius:16px;border:0;padding:12px 14px}
+@media print{.ann{display:none}}
+#help .acard>button.btn,#help .acard>.send{width:100%}
+.faq{border:1px solid var(--bd);border-radius:10px;margin:8px 0;padding:0 12px}.faq summary{cursor:pointer;font-weight:600;padding:11px 0;font-size:14px}.faq div{padding:0 0 12px;font-size:14px;color:#334155}.faq code{background:#fff7ed;padding:1px 5px;border-radius:5px}
+.acard textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}.acard input[type=search]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.vb{font-size:14px}@media(max-width:480px){.vnav{flex-wrap:wrap}.vb{flex:1 1 44%}}
+/* ---- Confort PC + téléphone ---- */
+.w{max-width:1240px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 4px 12px rgba(15,23,42,.08)}
+:focus-visible{outline:3px solid #fb923c;outline-offset:2px;border-radius:6px}
+li:focus-visible{outline-offset:-3px}
+@media(min-width:1000px){
+ #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ #list .card{margin-bottom:0}#list .card:only-child,#list .empty{grid-column:1/-1}
+ #list .card:only-child ul{columns:2;column-gap:0}#list .card:only-child li{break-inside:avoid}
+ main{padding:24px}.bar{padding:16px 18px}
+}
+@media(pointer:coarse){li{padding:16px;min-height:60px}.btn,.tab,input,select{min-height:46px}.cb{width:26px;height:26px}}
+@media(max-width:420px){header{padding-left:12px;padding-right:12px}main{padding:12px}.ctl .btn{flex:1 1 auto}}
+.alink{text-align:center;margin:16px 0 4px}.alink a{color:#fff;font-size:15px;font-weight:600;text-decoration:underline}
+a.help{display:inline-block}
+.help{background:none;border:0;color:#475569;text-decoration:underline;font-size:13px;padding:6px}
+@media print{header .stats,.bar,.tabs,.net{display:none}li{break-inside:avoid}}
+@media(min-width:760px) and (max-width:999px){#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}#list .card{margin-bottom:0}#list .card:only-child,#list .empty{grid-column:1/-1}main{padding:20px}.acard{padding:18px}}
+@media(min-width:760px) and (pointer:coarse){.vb{padding:14px}.afile .btn{min-height:46px;min-width:46px}}
+
+textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:13px/1.4 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="bar2" id="exp"></div>
+<div id="ann"></div>
+<div id="gate"></div>
+<header><div class="w">
+<p class="kick">République de Côte d'Ivoire · MENA</p>
+<div class="brand"><div class="logo"><img src="logo-prisme.jpg" alt="PRISME"></div><div><h1>PRISME</h1><p class="sub">Plateforme de Ressources de l'IEPP pour les Services, Missions et Écoles en Côte d'Ivoire</p></div></div>
+<p class="intro">Inventaire des pièces administratives, pédagogiques et de contrôle nécessaires au bon fonctionnement de chaque service d'une IEPP, conformément aux textes du Ministère de l'Éducation Nationale et de l'Alphabétisation.</p>
+<div class="stats" id="stats"></div>
+<div class="circ" id="circ"></div>
+<p id="clk" style="margin:10px 0 0;font-size:13px;color:#dbeafe"></p>
+<p id="syn" style="margin:4px 0 0;font-size:12px;color:#dbeafe"></p>
+</div></header>
+<main class="w">
+<div class="vnav" id="vnav"></div>
+<div id="gs"></div>
+<div class="net" id="net" style="display:none"></div>
+<div id="msgb" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px"></div>
+<div id="docs">
+<div class="bar">
+<div class="pg"><div class="l"><span>Avancement de la constitution des dossiers</span><em id="pct">0%</em></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="ctl">
+<input type="search" id="q" placeholder="Rechercher un document…" aria-label="Rechercher">
+<button class="btn" id="csv">⬇ Exporter CSV</button>
+<button class="btn alt" id="print">🖨 Imprimer</button>
+<button class="btn alt" id="inst" style="display:none">📲 Installer</button>
+</div></div>
+<div id="dash"></div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<label class="chk"><input type="checkbox" id="ess"> Afficher uniquement les pièces essentielles</label>
+<div id="list" style="margin-top:14px"></div>
+</div>
+<div id="arch" style="display:none"></div>
+<div id="xch" style="display:none"></div>
+<div id="wk" style="display:none"></div>
+<div id="help" style="display:none"></div>
+<footer>
+<p><b>République de Côte d'Ivoire — Union · Discipline · Travail</b></p>
+<p>Ministère de l'Éducation Nationale et de l'Alphabétisation (MENA)</p>
+<p>Référentiel indicatif — à adapter selon les textes réglementaires en vigueur (DRENA, IGE, DECO, SIGE).</p>
+<div class="copy" id="copy"></div>
+<p><button class="help" id="how">📲 Comment installer l'application</button></p>
+<p><button class="btn alt" id="rz" style="font-size:12px;padding:6px 10px">🔄 Remettre mes données à zéro (nouvelle année)</button></p>
+<p><button class="btn alt" id="adm" style="font-size:12px;padding:6px 10px">🔐 Espace administrateur</button></p>
+<p><button class="btn alt" id="lock" style="font-size:12px;padding:6px 10px">Changer de code d'accès</button></p>
+</footer>
+</main>
+<script>
+"use strict";
+const CFG=window.IEPP_CONFIG||{},CAT=window.CATALOGUE||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY=864e5,KEY="iepp3",QR={wave:"qr-wave.jpg",om:"qr-om.jpg"};
+const fmt=n=>Number(n).toLocaleString("fr-FR"),yl=y=>String(y).replace("-"," - ");
+const schoolYear=(d=new Date())=>{const y=d.getFullYear();return d.getMonth()>=8?`${y}-${y+1}`:`${y-1}-${y}`};
+const fdt=t=>new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"});
+const ftm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),fdh=t=>fdt(t)+" à "+ftm(t);
+const fsize=b=>b>1048576?(b/1048576).toFixed(1)+" Mo":Math.max(1,Math.round(b/1024))+" Ko";
+const enc=s=>new TextEncoder().encode(s),dec=u=>new TextDecoder().decode(u);
+const b64u={e:u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")},
+ d:s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}};
+const blobToB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
+const b64ToBlob=(b64,type)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||"application/octet-stream"})};
+
+/* ---------- Stockage local (téléphone / PC) ---------- */
+let ST={lic:null,sheets:{},work:{},recv:{},snaps:[],lastBackup:0,maxSeen:0,owner:"",req:null,ann:null,annSerial:0,annChecked:0};
+function load(){try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(ST));if(window.syncSoon)syncSoon();return true}catch(e){alert("Stockage plein : faites une sauvegarde puis libérez de l'espace.");return false}}
+let _db;const idb=()=>_db||(_db=new Promise((ok,ko)=>{const r=indexedDB.open("iepp3",1);r.onupgradeneeded=()=>r.result.createObjectStore("files",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const tx=async(mode,fn)=>{const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction("files",mode),r=fn(t.objectStore("files"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
+const fAll=()=>tx("readonly",s=>s.getAll()),fPut=f=>tx("readwrite",s=>s.put(f)),fDel=id=>tx("readwrite",s=>s.delete(id)),fGet=id=>tx("readonly",s=>s.get(id)),fClear=()=>tx("readwrite",s=>s.clear());
+
+/* ---------- Code d'accès signé (vérifié hors-ligne) ---------- */
+let _pub;const pubKey=()=>_pub||(_pub=crypto.subtle.importKey("raw",b64u.d(CFG.ADMIN_PUBLIC_KEY),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]));
+async function readCode(raw){
+  if(!(window.crypto&&crypto.subtle))throw new Error("Ce navigateur ne peut pas vérifier le code. Utilisez l'application installée (APK ou PC), ou Chrome / Edge.");
+  const s=String(raw||"").replace(/\s+/g,""),m=/^IEPP\.([\w-]+)\.([\w-]+)$/.exec(s);
+  if(!m)throw new Error("Code invalide : collez le code complet reçu de l'administrateur.");
+  let ok=false,p;try{const pl=b64u.d(m[1]);ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await pubKey(),b64u.d(m[2]),pl);p=JSON.parse(dec(pl))}catch(e){}
+  if(!ok||!p)throw new Error("Code invalide : il n'a pas été délivré par l'administrateur.");
+  const role=p.r==="i"?"iepp":"service";
+  if(role==="service"&&!CAT.some(x=>x.id===p.s))throw new Error("Ce code concerne un service absent de cette version de l'application.");
+  return{code:s,role,service:p.s||null,cid:p.c,circ:p.n,from:p.i*DAY,exp:(p.i+p.d)*DAY};
+}
+function licState(l){const n=Date.now();if(ST.maxSeen&&n<ST.maxSeen-2*DAY)return"clock";if(n<l.from-DAY)return"future";if(n>l.exp)return"expired";return"ok"}
+const ownerKey=l=>[l.cid,l.role,l.service||""].join("|");
+
+/* ---------- État du travail (le plus récent gagne) ---------- */
+let view="docs",active="all",query="",onlyEss=false,arYear=null,buyType="iepp",buyYears=1,buyMethod="wave";
+const SVCS=()=>ST.lic?(ST.lic.role==="iepp"?CAT:CAT.filter(s=>s.id===ST.lic.service)):[];
+function eff(sid,id){const a=ST.work[id],r=ST.recv[sid]&&ST.recv[sid].items&&ST.recv[sid].items[id];const b=!a?r:!r?a:(r.at>a.at?r:a);return b&&b.v?b:null}
+const countDone=s=>s.items.filter(i=>eff(s.id,i.id)).length;
+function toggle(sid,id){const v=!eff(sid,id);ST.work[id]={v,by:ST.lic.nom,at:Date.now()};persist();render()}
+
+/* ---------- Enregistrer / partager un fichier (PC, navigateur, Android) ---------- */
+async function saveFile(name,blob){
+  const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise){
+    try{const r=await C.nativePromise("Filesystem","writeFile",{path:name,data:await blobToB64(blob),directory:"CACHE",recursive:true});
+      await C.nativePromise("Share","share",{title:name,dialogTitle:"Enregistrer ou envoyer le fichier",files:[r.uri]});return}
+    catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+}
+const jsonBlob=o=>new Blob([JSON.stringify(o)],{type:"application/json"});
+
+/* ---------- Affichage des documents ---------- */
+function tabs(){const t=$("tabs");if(!ST.lic||ST.lic.role!=="iepp"){t.style.display="none";return}t.style.display="flex";
+  t.innerHTML=[["all","Tous"],...CAT.map(s=>[s.id,s.short])].map(([id,l])=>`<button class="tab${id===active?" on":""}" data-id="${id}">${esc(l)}</button>`).join("")}
+function stats(){const S=SVCS(),total=S.reduce((a,s)=>a+s.items.length,0),ess=S.reduce((a,s)=>a+s.items.filter(i=>i.essential).length,0),n=S.reduce((a,s)=>a+countDone(s),0),p=total?Math.round(n/total*100):0;
+  $("stats").innerHTML=[[S.length,S.length>1?"Services suivis":"Service"],[total,"Documents recensés"],[ess,"Pièces essentielles"],[n+"/"+total,"Cochés"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("pct").textContent=p+"%";$("fill").style.width=p+"%"}
+function banner(){const l=ST.lic;if(!l){$("circ").innerHTML="";return}
+  $("circ").innerHTML=`🏫 <b>${esc(l.circ)}</b> · `+(l.role==="iepp"?"Chef de circonscription — suivi de tous les services":`Service : <b>${esc(SVCS()[0].name)}</b>`)+` · ${esc(l.nom)}<br>Année scolaire ${yl(schoolYear())} · accès valable jusqu'au ${fdt(l.exp)}`+(l.role==="iepp"&&!l.trial?` · Code circonscription : <code>${esc(l.cid)}</code>`:"")}
+function dash(){const d=$("dash");if(!ST.lic||ST.lic.role!=="iepp"){d.innerHTML="";return}
+  d.innerHTML=`<div class="dash"><h3>Services de la circonscription — avancement et dernier envoi reçu</h3><div class="dg">`+CAT.map(s=>{const n=s.items.length,k=countDone(s),p=n?Math.round(k/n*100):0,r=ST.recv[s.id];
+    return `<button class="dc" data-id="${s.id}"><span class="ic2" style="background:${s.c2}">${s.icon}</span><b>${esc(s.short)}</b><span>${k}/${n} · ${p}%</span><div class="track"><div class="fill" style="width:${p}%"></div></div><small class="st ${r?"active":""}">${r?"📥 Reçu le "+fdt(r.at)+" · "+esc(r.nom):"Aucun envoi reçu de ce service"}</small></button>`}).join("")+`</div></div>`;
+  d.querySelectorAll(".dc").forEach(b=>b.onclick=()=>{active=b.dataset.id;tabs();render();$("list").scrollIntoView({behavior:"smooth"})})}
+function render(){const q=query.trim().toLowerCase();let html="",any=false;
+  for(const s of SVCS()){if(active!=="all"&&s.id!==active&&ST.lic.role==="iepp")continue;
+    const items=s.items.filter(i=>(!q||(i.label+" "+i.desc).toLowerCase().includes(q))&&(!onlyEss||i.essential));if(!items.length)continue;any=true;
+    const done=items.filter(i=>eff(s.id,i.id)).length;
+    html+=`<section class="card"><div class="ch" style="background:linear-gradient(90deg,${s.c1},${s.c2})"><div class="ic">${s.icon}</div><div><h2>${esc(s.name)}</h2><small>${items.length} document(s) · ${done} coché(s)</small></div></div><ul>`+
+    items.map(i=>{const e=eff(s.id,i.id);return `<li class="${e?"done":""}" data-s="${s.id}" data-id="${i.id}" role="checkbox" aria-checked="${!!e}" tabindex="0"><span class="cb">${e?"✓":""}</span><div><span class="t">${esc(i.label)}</span>${i.essential?`<span class="tag" style="color:${s.c2};border-color:${s.c1}">Essentiel</span>`:""}<p class="d">${esc(i.desc)}</p>${e?`<p class="by">✔ ${esc(e.by)} · ${fdh(e.at)}</p>`:""}</div></li>`}).join("")+`</ul></section>`}
+  $("list").innerHTML=any?html:`<div class="empty"><div style="font-size:32px">🔍</div><p><b>Aucun résultat</b></p><p>Essayez un autre mot-clé.</p></div>`;stats();dash()}
+
+/* ---------- Navigation ---------- */
+function vnavDraw(){const n=$("vnav");if(!ST.lic){n.innerHTML="";return}
+  n.innerHTML=[["docs","📋 Documents"],["wk","🧰 Travail"],["arch","🗄️ Archive"],["xch","🔁 Échanges"+(window.unreadMsgs&&unreadMsgs()?` (${unreadMsgs()})`:"")],["help","🆘 Aide"]].map(([v,l])=>`<button class="vb${view===v?" on":""}" data-v="${v}">${l}</button>`).join("");
+  n.querySelectorAll(".vb").forEach(b=>b.onclick=()=>setView(b.dataset.v))}
+function setView(v){view=v;["docs","wk","arch","xch","help"].forEach(x=>$(x).style.display=x===v?(x==="docs"?"":"block"):"none");vnavDraw();if(window.drawMsgb)drawMsgb();window.scrollTo({top:0});if(v==="wk")drawWork();if(v==="arch")drawArchive();if(v==="xch")drawXch();if(v==="help")renderHelp($("help"))}
+function remind(){const n=$("net");if(!ST.lic){n.style.display="none";return}
+  const has=Object.keys(ST.work).length||Object.keys(ST.recv).length,old=Date.now()-(ST.lastBackup||0)>30*DAY;
+  if(has&&old){n.style.display="block";n.className="net off";n.innerHTML=`💾 Pensez à <b>sauvegarder vos données</b> (${ST.lastBackup?"dernière sauvegarde le "+fdt(ST.lastBackup):"aucune sauvegarde"}). <a href="#" id="gb2" style="color:inherit;font-weight:700">Sauvegarder maintenant</a>`;$("gb2").onclick=e=>{e.preventDefault();setView("xch")}}else n.style.display="none"}
+function enterApp(){$("gate").style.display="none";document.body.style.overflow="";document.body.classList.remove("gated");
+  const d=Math.ceil((ST.lic.exp-Date.now())/DAY),b=$("exp");if(ST.lic.trial){b.innerHTML=`🎁 Version d'essai gratuite — il reste ${d} jour(s) (jusqu'au ${fdt(ST.lic.exp)}). <a href="#" id="tup" style="color:#fff;font-weight:700;text-decoration:underline">Passer à la version payante</a>`;b.style.display="block";$("tup").onclick=e=>{e.preventDefault();showGate("buy")}}
+  else{b.textContent=`Votre accès expire dans ${d} jour(s) — pensez à demander le renouvellement`;b.style.display=d<=30?"block":"none"}
+  active="all";banner();tabs();render();remind();drawGS();if(window.startSync)startSync();if(window.drawMenuBtn)drawMenuBtn();setView("docs");
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+
+/* ---------- Écran d'accès ---------- */
+function showGate(mode,why){
+  const g=$("gate");g.style.display="block";document.body.style.overflow="hidden";document.body.classList.add("gated");const tab=mode||"code";
+  g.innerHTML=`<div id="gann">${annHtml()}</div><div class="gc${tab==="admin"?" wide":""}"><img class="glogo" src="logo-prisme-complet.jpg" alt="PRISME — Plateforme de Ressources de l'IEPP"><p style="text-align:center">Application réservée aux Inspections (IEPP) abonnées et à leurs services. Elle fonctionne sans internet.</p>
+  ${ST.lic&&!ST.locked&&licState(ST.lic)==="ok"?`<p style="text-align:right;margin:0 0 6px"><a href="#" id="bkapp" style="color:#1d4ed8;font-weight:600">← Retour à l'application</a></p>`:""}<div class="gt"><button data-m="code" class="${tab=="code"?"on":""}">J'ai un code</button><button data-m="buy" class="${tab=="buy"?"on":""}">Obtenir l'accès</button>${trialOn()?`<button data-m="trial" class="${tab=="trial"?"on":""}">🎁 Essai gratuit</button>`:""}<button data-m="rest" class="${tab=="rest"?"on":""}">Restaurer</button><button data-m="help" class="${tab=="help"?"on":""}">🆘 Aide</button><button data-m="admin" class="${tab=="admin"?"on":""}">🔐 Administrateur</button></div><div id="gb"></div></div><div class="copy gcopy">${copyHtml()}</div>`;
+  g.querySelectorAll(".gt button").forEach(b=>b.onclick=()=>showGate(b.dataset.m));const gb=$("gb");
+  if(tab==="code"){
+    const msg={expired:"⛔ Votre code a expiré. Vos données sont conservées : saisissez le nouveau code pour continuer.",future:"⏳ Ce code n'est pas encore valable (voir la date de début indiquée par l'administrateur).",locked:"🔒 Vous êtes déconnecté. Vos données restent sur cet appareil : saisissez votre code d'accès pour reprendre.",clock:"⚠ La date de votre appareil semble incorrecte (antérieure à votre dernière utilisation). Corrigez la date et l'heure, puis relancez l'application."}[why]||"";
+    gb.innerHTML=`${msg?`<div class="pay" style="background:#fef2f2;border-color:#fecaca">${msg}</div>`:""}<label>Code d'accès (collez le code complet reçu de l'administrateur)</label><textarea id="cd" rows="4" placeholder="IEPP.xxxxxxxx…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <label>Votre nom et fonction</label><input id="nm" value="${esc(ST.lic?ST.lic.nom:"")}" placeholder="Ex. Mme Diallo, Chef du service Examens"><p class="err" id="er"></p><button class="btn" id="go">Activer l'application</button>
+    ${why==="expired"&&ST.lic?`<button class="btn alt" id="bk" style="margin-top:8px">💾 Sauvegarder mes données</button>`:""}`;
+    $("go").onclick=activate;if($("bk"))$("bk").onclick=backupNow}
+  if(tab==="buy")renderBuy(gb);
+  if(tab==="help")renderHelp(gb);
+  if(tab==="trial"&&trialOn()){gb.innerHTML=`<div class="okc"><b>🎁 Essai gratuit — toutes les fonctionnalités</b><br>Jusqu'au ${fdt(Math.min(Date.now()+(TR.DAYS||365)*DAY,trEnd()))}</div><p class="hint">Zone d'essai ouverte à tous, sans paiement, <b>une seule fois par appareil</b>. L'essai dure 1 an au plus et se termine au plus tard le ${fdt(trEnd())} : ensuite l'application est payante. L'envoi du travail des services vers l'IEPP nécessite un code payant.</p>
+    <label>Profil</label><select id="tp"><option value="iepp">IEPP — tous les services</option>${CAT.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select><label>Nom de votre IEPP / circonscription</label><input id="tc" placeholder="Ex. IEPP Abobo 1"><label>Votre nom et fonction</label><input id="tn" placeholder="Ex. Mme Diallo, Chef du service Examens"><p class="err" id="er"></p><button class="btn" id="tg">Démarrer l'essai gratuit</button>`;$("tg").onclick=startTrial}
+  if(why==="expired"&&ST.lic&&ST.lic.trial&&tab!=="rest")gb.insertAdjacentHTML("afterbegin",`<div class="pay" style="background:#fef2f2;border-color:#fecaca">⛔ <b>Votre période d'essai est terminée.</b> Passez à la version payante pour continuer : vos données sont conservées.<br><button class="btn alt" id="tbk" style="margin-top:8px">💾 Sauvegarder mes données</button></div>`),$("tbk").onclick=backupNow;
+  if(ST.locked&&ST.lic&&ST.lic.trial&&licState(ST.lic)==="ok"&&tab!=="rest"){gb.insertAdjacentHTML("afterbegin",`<div class="okc">🔒 Vous êtes déconnecté. <button class="btn" id="tres" style="margin-top:8px">▶ Reprendre mon essai gratuit</button></div>`);$("tres").onclick=()=>{ST.locked=false;persist();enterApp()}}
+  if(tab==="admin"){const f=document.createElement("iframe");f.className="admf";f.title="Zone administrateur";f.srcdoc=window.ADMIN_EMBED||"<p style='font-family:sans-serif'>Zone administrateur indisponible dans cette version.</p>";gb.appendChild(f)}
+  if($("bkapp"))$("bkapp").onclick=e=>{e.preventDefault();enterApp()};
+  if(tab==="rest"){gb.innerHTML=`<p>Vous avez réinstallé l'application ou changé d'appareil ? Choisissez votre <b>fichier de sauvegarde</b> (.json) : vos données et votre code sont restaurés.</p><input type="file" id="rf" accept=".json,application/json"><p class="err" id="er"></p>`;
+    $("rf").onchange=async e=>{try{await restoreFile(e.target.files[0])}catch(x){$("er").textContent=x.message}}}
+}
+const TR=CFG.TRIAL||{},trEnd=()=>{const e=String(TR.END||"2027-12-31");return Date.UTC(+e.slice(0,4),+e.slice(5,7)-1,+e.slice(8,10),23,59,59)};
+const trialOn=()=>TR.ENABLED!==false&&Date.now()<=trEnd()&&!ST.trialUsed&&!ST.owner;
+function startTrial(){const er=$("er");er.textContent="";const nom=$("tn").value.trim(),circ=$("tc").value.trim(),pf=$("tp").value;
+  if(nom.length<3){er.textContent="Indiquez votre nom et votre fonction.";return}if(circ.length<3){er.textContent="Indiquez le nom de votre IEPP ou de votre circonscription.";return}
+  if(!trialOn()){showGate("buy");return}const n=Date.now(),role=pf==="iepp"?"iepp":"service";
+  const l={code:"",role,service:role==="iepp"?null:pf,cid:"ESSAI",circ,nom,from:n,exp:Math.min(n+(TR.DAYS||365)*DAY,trEnd()),trial:true};
+  ST.trialUsed=true;ST.req=null;ST.lic=l;ST.owner=ownerKey(l);ST.maxSeen=Math.max(ST.maxSeen||0,n);persist();enterApp()}
+async function activate(){const er=$("er");er.textContent="";
+  try{const nom=$("nm").value.trim();if(nom.length<3)throw new Error("Indiquez votre nom et votre fonction.");
+    const l=await readCode($("cd").value);l.nom=nom;const st=licState(l);
+    if(st==="expired")throw new Error("Ce code a expiré le "+fdt(l.exp)+". Demandez le renouvellement.");
+    if(st==="future")throw new Error("Ce code sera valable à partir du "+fdt(l.from)+".");
+    if(st==="clock")throw new Error("La date de votre appareil semble incorrecte. Corrigez-la puis réessayez.");
+    if(ST.owner&&ST.owner!==ownerKey(l)&&!(ST.lic&&ST.lic.trial)&&(Object.keys(ST.work).length||Object.keys(ST.recv).length||Object.keys(ST.sheets||{}).length)){
+      if(!confirm("Ce code appartient à une autre circonscription ou à un autre service.\n\nLes données actuelles de cet appareil seront EFFACÉES (faites d'abord une sauvegarde si besoin). Continuer ?"))return;
+      ST.work={};ST.recv={};ST.snaps=[];ST.sheets={};ST.sigs={};await fClear()}
+    ST.locked=false;ST.req=null;ST.lic=l;ST.owner=ownerKey(l);ST.maxSeen=Math.max(ST.maxSeen||0,Date.now());persist();enterApp()}
+  catch(e){er.textContent=e.message}}
+
+/* ---------- Coordonnées, envoi WhatsApp / e-mail, mention du développeur ---------- */
+const digits=s=>String(s||"").replace(/\D/g,"");
+const waNum=()=>{let d=digits(CFG.ADMIN_WHATSAPP);if(d.length===10)d="225"+d;return d};
+const fmtPhone=d=>d.startsWith("225")?"+225 "+d.slice(3).replace(/(\d{2})(?=\d)/g,"$1 "):"+"+d;
+const waUrl=msg=>"https://wa.me/"+waNum()+"?text="+encodeURIComponent(msg);
+const mailUrl=(msg,subj,help)=>"mailto:"+CFG.ADMIN_EMAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(msg.replace(/\n/g,"\r\n")+"\r\n\r\n"+(help?"(Joignez ici une capture d'écran si possible.)":"(La capture d'écran du paiement est jointe à cet e-mail.)"));
+const openUrl=u=>u.startsWith("mailto:")?window.open(u,"_self"):window.open(u,"_blank","noopener");
+function copyHtml(){const D=CFG.DEVELOPER||{},tel=s=>"tel:+225"+digits(s).replace(/^225/,""),wa="https://wa.me/225"+digits(D.whatsapp).replace(/^225/,"");
+  return `<p><b>Le développeur de cette application est : Monsieur ${esc(D.name)}</b></p><p>Contacts : ${(D.phones||[]).map(p=>`<a href="${tel(p)}">${esc(p)}</a>`).join(" ; ")}</p><p>WhatsApp : <a href="${wa}" target="_blank" rel="noopener">${esc(D.whatsapp)}</a></p><p>E-mail : <a href="mailto:${esc(D.email)}">${esc(D.email)}</a></p><p class="cr">© ${new Date().getFullYear()} ${esc(D.name)} — Tous droits réservés. · PRISME ${esc(CFG.APP_VERSION)}</p>`}
+async function shareProof(r,title){r=r||ST.req;if(!r||!r.proofData){alert("La capture n'est plus disponible : faites une nouvelle demande.");return}
+  const blob=b64ToBlob(r.proofData.split(",")[1],"image/jpeg"),fn=r.fileName||"preuve-paiement.jpg",file=new File([blob],fn,{type:"image/jpeg"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:title||"Preuve de paiement — PRISME",text:(title||"Preuve de paiement")+" — "+r.resume});return}}catch(e){if(e&&e.name==="AbortError")return}
+  await saveFile(fn,blob)}
+/* ---------- Paiement : montant automatique, preuve, envoi à l'administrateur ---------- */
+function shrink(file,max=1400){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(new Error("Lecture de l'image impossible."));
+  r.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error("Image illisible. Choisissez une capture d'écran JPG ou PNG."));
+    im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      c.toBlob(b=>b?ok(new File([b],"preuve-paiement.jpg",{type:"image/jpeg"})):ko(new Error("Compression impossible.")),"image/jpeg",.8)};im.src=r.result};r.readAsDataURL(file)})}
+function copyText(v,btn){const t=btn.textContent,done=()=>{btn.textContent="✔ Copié";setTimeout(()=>btn.textContent=t,1500)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(done,done);
+  else{const a=document.createElement("textarea");a.value=v;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();done()}}
+function renderBuy(gb){
+  const cur=CFG.CURRENCY||"FCFA",pays=CFG.PAYMENTS||[],prices=CFG.PRICES||{};
+  const svcOpts=CAT.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  if(ST.req){const R=ST.req;gb.innerHTML=`<div class="pay">⏳ <b>Demande préparée le ${fdt(R.at)}</b><br>${esc(R.resume)}</div>
+   <div class="pay" style="background:#eff6ff;border-color:#bfdbfe"><b>Pour que l'administrateur traite votre demande :</b><br>1️⃣ Envoyez le message (WhatsApp ou e-mail).<br>2️⃣ Envoyez aussi la <b>capture d'écran</b> du paiement.<br>3️⃣ Attendez votre <b>code d'accès</b>, reçu par WhatsApp.</div>
+   <button class="btn" id="r1">💬 Envoyer le message par WhatsApp</button><button class="btn alt" id="r2" style="margin-top:8px">✉️ Envoyer le message par e-mail</button><button class="btn alt" id="r3" style="margin-top:8px">📎 Envoyer la capture de paiement</button><button class="btn alt" id="cm" style="margin-top:8px">Copier le message</button>
+   <button class="btn" id="hv" style="margin-top:14px;background:#16a34a">J'ai reçu mon code</button><button class="btn alt" id="nw" style="margin-top:8px">Faire une nouvelle demande</button>`;
+   $("r1").onclick=()=>openUrl(waUrl(R.msg));$("r2").onclick=()=>openUrl(mailUrl(R.msg,R.subj));$("r3").onclick=()=>shareProof();$("cm").onclick=e=>copyText(R.msg,e.target);
+   $("hv").onclick=()=>showGate("code");$("nw").onclick=()=>{ST.req=null;persist();showGate("buy")};return}
+  gb.innerHTML=`<label>Vous êtes</label><select id="ty"><option value="iepp"${buyType==="iepp"?" selected":""}>L'IEPP — chef de circonscription (accès à tous les services)</option><option value="service"${buyType==="service"?" selected":""}>Agent d'un service (accès à votre service)</option></select>
+  <div id="s-iepp"><label>Inscription</label><select id="ren"><option value="">Première inscription (nouvelle circonscription)</option><option value="1">Renouvellement (je garde mes données)</option></select>
+   <div id="s-new"><label>Nom de l'IEPP (ex. IEPP Cocody 1)</label><input id="f1"><label>DRENA (facultatif)</label><input id="f8"></div>
+   <div id="s-ren" style="display:none"><label>Code de la circonscription à renouveler</label><input id="f9" placeholder="CI-XXXXX" autocapitalize="characters"></div></div>
+  <div id="s-svc" style="display:none"><label>Code circonscription (donné par votre IEPP)</label><input id="f6" placeholder="CI-XXXXX" autocapitalize="characters"><label>Votre service</label><select id="f7">${svcOpts}</select></div>
+  <label>Durée</label><select id="yr"><option value="1">1 an</option><option value="2">2 ans</option></select>
+  <div class="amt"><small>Montant à payer</small><b id="amt"></b><small id="amt2"></small></div>
+  <label>Moyen de paiement</label><div class="pm" id="pm"></div><div id="pp"></div>
+  <h4>📎 Preuve de paiement</h4><label>Votre nom et fonction</label><input id="f2"><label>Téléphone (celui qui a payé)</label><input id="f3" type="tel">
+  <label>Référence / ID de la transaction</label><input id="f5"><label>Capture d'écran du paiement (image)</label><input id="pf" type="file" accept="image/*"><img id="pv" alt="" style="display:none;max-width:100%;border-radius:10px;margin-top:8px">
+  <p class="err" id="er"></p><div class="send"><button class="btn" id="gw">💬 Envoyer par WhatsApp</button><button class="btn alt" id="ge">✉️ Envoyer par e-mail</button></div>
+  <p class="hint">Votre demande est envoyée <b>automatiquement</b> à l'administrateur : WhatsApp <b>${esc(fmtPhone(waNum()))}</b> ou e-mail <b>${esc(CFG.ADMIN_EMAIL)}</b>. Après l'envoi, joignez la <b>capture d'écran</b> du paiement (bouton prévu). Votre code d'accès vous est remis par WhatsApp après vérification.</p>`;
+  const price=()=>((prices[$("ty").value]||{})[$("yr").value])||0;
+  const linkOf=p=>{if(!p.link)return"";try{const u=new URL(p.link);if(p.amountParam)u.searchParams.set(p.amountParam,price());return u.toString()}catch(e){return p.link}};
+  const panel=()=>{const p=pays.find(x=>x.id===buyMethod)||pays[0],amt=price(),digits=p.number.replace(/\s/g,"");
+    $("pm").innerHTML=pays.map(x=>`<button type="button" data-m="${esc(x.id)}" class="${x.id===p.id?"on":""}">${esc(x.name)}</button>`).join("");
+    let h=`<div class="pbox"><b>${esc(p.name)}</b>${CFG.MERCHANT&&(p.link||QR[p.id])?` — Marchand : <b>${esc(CFG.MERCHANT)}</b>`:""}<div class="num"><span>${esc(p.number)}</span><button type="button" class="btn alt" data-cp="${esc(digits)}">Copier le numéro</button></div><button type="button" class="btn alt" data-cp="${amt}">Copier le montant (${fmt(amt)})</button>`;
+    if(p.link)h+=`<a class="btn pl" href="${esc(linkOf(p))}" target="_blank" rel="noopener">Payer ${fmt(amt)} ${esc(cur)} avec ${esc(p.name)}</a>`;
+    if(QR[p.id])h+=`<p>Ou scannez ce QR code avec l'application ${esc(p.name)} :</p><img class="qr" src="${QR[p.id]}" alt="QR code ${esc(p.name)}">`;
+    if(!p.link&&!QR[p.id])h+=`<p>Faites un transfert (dépôt) de <b>${fmt(amt)} ${esc(cur)}</b> au <b>${esc(p.number)}</b>.</p>`;
+    $("pp").innerHTML=h+`<p class="hint">⚠ Si le montant n'est pas pré-rempli dans l'application de paiement, saisissez exactement <b>${fmt(amt)} ${esc(cur)}</b>.</p></div>`;
+    $("pm").querySelectorAll("button").forEach(b=>b.onclick=()=>{buyMethod=b.dataset.m;panel()});$("pp").querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>copyText(b.dataset.cp,b))};
+  const upd=()=>{const t=$("ty").value,y=+$("yr").value;buyType=t;buyYears=y;$("s-iepp").style.display=t==="iepp"?"block":"none";$("s-svc").style.display=t==="service"?"block":"none";
+    const rn=$("ren").value==="1";$("s-new").style.display=rn?"none":"block";$("s-ren").style.display=rn?"block":"none";
+    $("amt").textContent=fmt(price())+" "+cur;$("amt2").textContent=(t==="iepp"?"Accès à tous les services de la circonscription":"Accès à un service")+" · "+y+" an"+(y>1?"s":"");panel()};
+  $("yr").value=String(buyYears);["ty","yr","ren"].forEach(i=>$(i).onchange=upd);upd();
+  $("pf").onchange=()=>{const f=$("pf").files[0],v=$("pv");if(f){v.src=URL.createObjectURL(f);v.style.display="block"}else v.style.display="none"};
+  $("gw").onclick=()=>sendRequest("wa");$("ge").onclick=()=>sendRequest("mail");
+}
+async function sendRequest(channel){const er=$("er");er.textContent="";const t=$("ty").value,y=+$("yr").value,btns=[$("gw"),$("ge")],labels=btns.map(b=>b.textContent);
+  try{const nom=$("f2").value.trim(),tel=$("f3").value.trim(),ref=$("f5").value.trim(),pf=$("pf").files[0],pay=(CFG.PAYMENTS||[]).find(x=>x.id===buyMethod);
+    if(nom.length<3)throw new Error("Indiquez votre nom et votre fonction.");if(tel.replace(/\D/g,"").length<8)throw new Error("Indiquez un numéro de téléphone valide.");
+    if(ref.length<4)throw new Error("Indiquez la référence (ID) de la transaction.");if(!pf)throw new Error("Joignez la capture d'écran de votre paiement.");
+    const d={t,y,m:buyMethod,n:nom,p:tel,r:ref,a:((CFG.PRICES[t]||{})[y])||0};let lignes;
+    if(t==="service"){const c=$("f6").value.trim().toUpperCase();if(!/^CI-[A-Z0-9]{5}$/.test(c))throw new Error("Code circonscription invalide (format CI-XXXXX) : demandez-le à votre IEPP.");d.c=c;d.s=$("f7").value;lignes=[`Profil : Agent d'un service`,`Service : ${(CAT.find(x=>x.id===d.s)||{}).name}`,`Circonscription : ${c}`]}
+    else{const rn=$("ren").value==="1";if(rn){const c=$("f9").value.trim().toUpperCase();if(!/^CI-[A-Z0-9]{5}$/.test(c))throw new Error("Code circonscription invalide (format CI-XXXXX).");d.c=c;lignes=[`Profil : IEPP — RENOUVELLEMENT`,`Circonscription : ${c}`]}
+      else{const nm=$("f1").value.trim();if(nm.length<3)throw new Error("Indiquez le nom de l'IEPP.");d.i=nm;d.dr=$("f8").value.trim();lignes=[`Profil : IEPP — première inscription`,`IEPP : ${nm}`,...(d.dr?[`DRENA : ${d.dr}`]:[])]}}
+    btns.forEach(b=>{b.disabled=true;b.textContent="Préparation…"});const proof=await shrink(pf);
+    const resume=`${t==="iepp"?"IEPP":"Agent"} · ${y} an${y>1?"s":""} · ${fmt(d.a)} ${CFG.CURRENCY||"FCFA"} · ${pay.name} · réf. ${ref}`;
+    const msg=["DEMANDE DE CODE D'ACCÈS — PRISME",...lignes,`Durée : ${y} an${y>1?"s":""}`,`Montant payé : ${fmt(d.a)} ${CFG.CURRENCY||"FCFA"}`,`Paiement : ${pay.name}`,`Référence transaction : ${ref}`,`Nom : ${nom}`,`Téléphone : ${tel}`,"(la capture d'écran du paiement est envoyée avec ce message)",`[REQ1:${b64u.e(enc(JSON.stringify(d)))}]`].join("\n");
+    const subj="Demande de code PRISME — "+resume;
+    ST.req={at:Date.now(),msg,subj,resume,proofData:"data:image/jpeg;base64,"+await blobToB64(proof)};persist();
+    openUrl(channel==="mail"?mailUrl(msg,subj):waUrl(msg));showGate("buy")}
+  catch(e){er.textContent=e.message;btns.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i]})}}
+
+/* ---------- Archive des travaux (fichiers gardés sur l'appareil) ---------- */
+const ico=n=>({pdf:"📕",doc:"📘",docx:"📘",odt:"📘",xls:"📗",xlsx:"📗",ods:"📗",csv:"📗",ppt:"📙",pptx:"📙",jpg:"🖼️",jpeg:"🖼️",png:"🖼️",webp:"🖼️"}[(n.split(".").pop()||"").toLowerCase()]||"📄");
+const svcName=id=>{const s=CAT.find(x=>x.id===id);return s?s.name:id};
+const itemLabel=id=>{for(const s of CAT){const i=s.items.find(i=>i.id===id);if(i)return i.label}return""};
+const inScope=sid=>ST.lic.role==="iepp"||sid===ST.lic.service;
+async function drawArchive(){const a=$("arch");if(!ST.lic){a.innerHTML="";return}
+  const cur=schoolYear(),iepp=ST.lic.role==="iepp",all=(await fAll()).filter(f=>inScope(f.service)),snaps=ST.snaps.filter(s=>iepp||s.scope===ST.lic.service);
+  const years=[...new Set([cur,...all.map(f=>f.year),...snaps.map(s=>s.year)])].sort().reverse();if(!arYear||!years.includes(arYear))arYear=cur;
+  const files=all.filter(f=>f.year===arYear).sort((x,y)=>y.at-x.at),sn=snaps.filter(s=>s.year===arYear),used=all.reduce((n,f)=>n+f.size,0);
+  const row=f=>`<div class="afile"><span style="font-size:26px">${ico(f.name)}</span><div class="m"><b>${esc(f.title||f.name)}</b><small>${esc(f.name)} · ${fsize(f.size)} · ${esc(f.by)} · ${fdh(f.at)}${f.item?` · 📋 ${esc(itemLabel(f.item))}`:""}</small></div><button class="btn alt" data-dl="${f.id}">⬇</button><button class="btn alt" data-rm="${f.id}" style="color:#b91c1c">🗑</button></div>`;
+  let list="";if(iepp){CAT.forEach(s=>{const fs=files.filter(f=>f.service===s.id);if(fs.length)list+=`<h4 style="margin:12px 0 2px;color:${s.c2}">${s.icon} ${esc(s.name)}</h4>`+fs.map(row).join("")})}else list=files.map(row).join("");
+  const sel=iepp?`<label>Service concerné</label><select id="as">${CAT.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>`:"";
+  a.innerHTML=`<div class="acard"><div class="ybar"><h3 style="margin:0">🗄️ Archive des travaux</h3><select id="ay">${years.map(y=>`<option value="${y}"${y===arYear?" selected":""}>Année scolaire ${yl(y)}</option>`).join("")}</select></div>
+   <p class="hint" style="margin:8px 0 0">Conservez ici les fichiers des travaux de l'année (PDF, photos, Word, Excel…). Ils sont gardés sur cet appareil : pensez à les <b>sauvegarder</b> (onglet Échanges). Espace utilisé : ${fsize(used)}.</p></div>
+  <div class="acard"><h3>➕ Déposer un fichier dans l'année ${yl(arYear)}</h3>${sel}<label>Document concerné (facultatif)</label><select id="ai"></select><label>Titre (facultatif)</label><input id="at" placeholder="Ex. Résultats du CEPE blanc">
+   <label>Fichier (30 Mo maximum)</label><input id="af" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.odt,.ods"><p class="err" id="aer"></p><button class="btn" id="au">Archiver ce fichier</button></div>
+  <div class="acard"><div class="ybar"><h3 style="margin:0">📁 Fichiers de l'année ${yl(arYear)} (${files.length})</h3>${files.length?`<button class="btn alt" id="zp">📦 Tout exporter (ZIP)</button>`:""}</div>${files.length?`<input type="search" id="aq" placeholder="🔎 Rechercher dans l'archive…" style="margin:10px 0 4px">`:""}${list||`<p class="hint">Aucun fichier archivé pour cette année.</p>`}</div>
+  <div class="acard"><h3>📊 Bilans enregistrés — ${yl(arYear)}</h3>${sn.map(s=>`<div class="afile"><span style="font-size:26px">📊</span><div class="m"><b>${s.scope==="all"?"Bilan de toute la circonscription":esc(svcName(s.scope))} : ${s.done}/${s.total} documents réalisés</b><small>Enregistré le ${fdt(s.at)} par ${esc(s.by)}</small></div><button class="btn alt" data-csv="${s.id}">⬇ CSV</button></div>`).join("")||`<p class="hint">Aucun bilan pour cette année. Il est créé quand vous clôturez l'année ci-dessous.</p>`}</div>
+  <div class="acard" id="cl"><h3>🔄 Nouvelle année : remise à zéro</h3><p class="hint" style="font-size:14px;margin:4px 0 10px">Vos cases cochées restent en place d'une année sur l'autre. Quand vous commencez une nouvelle année, vous les remettez vous-même à zéro, avec ou sans bilan archivé. Vos fichiers archivés ne sont jamais supprimés par cette action.</p><button class="btn" id="cb" style="background:#b91c1c">Clôturer ${yl(cur)} et remettre à zéro</button></div>`;
+  const fill=()=>{const sv=CAT.find(s=>s.id===(iepp?$("as").value:ST.lic.service));$("ai").innerHTML=`<option value="">— Aucun —</option>`+(sv?sv.items.map(i=>`<option value="${i.id}">${esc(i.label)}</option>`).join(""):"")};
+  fill();if(iepp)$("as").onchange=fill;$("ay").onchange=e=>{arYear=e.target.value;drawArchive()};
+  a.querySelectorAll("[data-csv]").forEach(b=>b.onclick=()=>snapCsv(ST.snaps.find(s=>s.id===b.dataset.csv)));
+  a.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{const f=await fGet(b.dataset.dl);if(f)saveFile(f.name,f.blob)});
+  a.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const f=await fGet(b.dataset.rm);if(f&&confirm("Supprimer définitivement « "+(f.title||f.name)+" » de l'archive ?")){await fDel(f.id);drawArchive()}});
+  if($("zp"))$("zp").onclick=()=>exportZip(files);
+  $("au").onclick=async()=>{const f=$("af").files[0],er=$("aer");er.textContent="";if(!f){er.textContent="Choisissez un fichier.";return}
+    if(f.size>31457280){er.textContent="Fichier trop lourd (30 Mo maximum).";return}const ext=(f.name.split(".").pop()||"").toLowerCase();
+    if(!["pdf","jpg","jpeg","png","webp","doc","docx","xls","xlsx","ppt","pptx","txt","csv","odt","ods"].includes(ext)){er.textContent="Type de fichier non accepté (PDF, images, Word, Excel, PowerPoint, texte).";return}
+    try{await fPut({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),service:iepp?$("as").value:ST.lic.service,year:arYear,name:f.name.replace(/[\\/:*?"<>|]/g,"_"),size:f.size,title:$("at").value.trim(),item:$("ai").value||null,by:ST.lic.nom,at:Date.now(),blob:f});drawArchive()}
+    catch(e){er.textContent="Stockage insuffisant sur cet appareil : libérez de l'espace."}};
+  if($("aq"))$("aq").oninput=e=>{const q=e.target.value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();a.querySelectorAll(".afile").forEach(r=>{if(r.querySelector("[data-dl]"))r.style.display=!q||r.textContent.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(q)?"":"none"})};
+  $("cb").onclick=closeYear}
+function snapCsv(s){const rows=["Année scolaire;Service;Document réalisé;Fait par;Date"];
+  s.items.forEach(i=>rows.push([yl(s.year),svcName(i.service),i.label,i.by,new Date(i.at).toLocaleDateString("fr-FR")].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+  saveFile(`bilan-${s.year}.csv`,new Blob(["\uFEFF"+rows.join("\n")],{type:"text/csv;charset=utf-8;"}))}
+async function closeYear(){const y=schoolYear();let archive=true;
+  if(!confirm(`Clôturer l'année ${yl(y)} ?\n\nOK = enregistrer d'abord le bilan dans l'archive, puis remettre vos cases à zéro.\nAnnuler = d'autres options.`)){if(!confirm("Remettre à zéro SANS enregistrer le bilan ?\nCette action est définitive."))return;archive=false}
+  const S=SVCS(),items=[];S.forEach(s=>s.items.forEach(i=>{const e=eff(s.id,i.id);if(e)items.push({id:i.id,label:i.label,service:s.id,by:e.by,at:e.at})}));
+  const total=S.reduce((n,s)=>n+s.items.length,0);
+  if(archive)ST.snaps.push({id:String(Date.now()),year:y,scope:ST.lic.role==="iepp"?"all":ST.lic.service,at:Date.now(),by:ST.lic.nom,total,done:items.length,items});
+  S.forEach(s=>{s.items.forEach(i=>delete ST.work[i.id]);if(ST.recv[s.id])ST.recv[s.id].items={}});persist();render();drawArchive();
+  alert(`Terminé : ${items.length} document(s) remis à zéro.`+(archive?`\nLe bilan ${yl(y)} est enregistré dans l'archive.`:""))}
+
+/* ---------- ZIP (sans compression) pour tout exporter ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
+async function exportZip(files){const parts=[],cen=[];let off=0;const used=new Set();
+  const dt=new Date(),dd=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate(),tm=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1);
+  for(const f of files){let nm=(ST.lic.role==="iepp"?svcName(f.service).replace(/[\\/:*?"<>|]/g,"_")+"/":"")+f.name,k=nm,n=1;while(used.has(k))k=nm.replace(/(\.[^.]*)?$/,` (${++n})$1`);used.add(k);
+    const name=enc(k),data=new Uint8Array(await f.blob.arrayBuffer()),crc=crc32(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,name,data);const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,name);off+=30+name.length+data.length}
+  const cs=cen.reduce((n,x)=>n+(x.byteLength||x.length),0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  saveFile(`archive-${arYear}.zip`,new Blob([...parts,...cen,e.buffer],{type:"application/zip"}))}
+
+/* ---------- Échanges (services → IEPP) et sauvegarde ---------- */
+async function serialize(filter){const out=[];for(const f of(await fAll()).filter(filter)){const{blob,...m}=f;out.push({...m,type:blob.type,data:await blobToB64(blob)})}return out}
+async function deserialize(arr,extra){let n=0;const have=new Set((await fAll()).map(f=>f.id));for(const f of arr||[]){if(!f.id||have.has(f.id)||!f.data)continue;const{data,type,...m}=f;await fPut({...m,...extra,blob:b64ToBlob(data,type)});n++}return n}
+async function exportWork(withFiles){if(ST.lic.trial){alert("L'envoi du travail à l'IEPP est réservé aux codes payants. Pendant l'essai, utilisez la sauvegarde.");return}const l=ST.lic,items={};SVCS()[0].items.forEach(i=>{if(ST.work[i.id])items[i.id]=ST.work[i.id]});
+  const o={iepp:3,kind:"travail",code:l.code,nom:l.nom,at:Date.now(),year:schoolYear(),items};o.sheets=window.exportSheets?exportSheets(l.service):[];if(withFiles)o.files=await serialize(f=>f.service===l.service&&f.year===schoolYear());
+  await saveFile(`travail-${l.service}-${l.cid}-${new Date().toISOString().slice(0,10)}.json`,jsonBlob(o))}
+async function importWork(file){const o=JSON.parse(await file.text());if(o.iepp!==3||o.kind!=="travail")throw new Error("Ce fichier n'est pas un envoi de travail.");
+  const l=await readCode(o.code);if(l.role!=="service")throw new Error("Ce fichier ne vient pas d'un service.");if(l.cid!==ST.lic.cid)throw new Error("Ce fichier appartient à une autre circonscription ("+l.circ+").");
+  if(!(o.at>=l.from-DAY&&o.at<=l.exp+DAY))throw new Error("Ce fichier a été créé en dehors de la période de validité du code.");
+  const sv=CAT.find(s=>s.id===l.service),ids=new Set(sv.items.map(i=>i.id)),items={};for(const k in o.items||{})if(ids.has(k)){const e=o.items[k];items[k]={v:!!e.v,by:String(e.by||o.nom).slice(0,80),at:Math.min(+e.at||o.at,Date.now())}}
+  const old=ST.recv[l.service];if(old&&old.at>o.at)return`${sv.short} : fichier plus ancien que celui déjà reçu (ignoré).`;
+  const shs=window.cleanSheets?cleanSheets(o.sheets,sv):[];ST.recv[l.service]={nom:String(o.nom).slice(0,80),at:o.at,year:String(o.year||schoolYear()).slice(0,9),items,sheets:shs};persist();const nf=await deserialize(o.files,{service:l.service,year:o.year||schoolYear(),by:String(o.nom).slice(0,80)});
+  return`${sv.short} : travail de ${o.nom} reçu (${Object.values(items).filter(x=>x.v).length} document(s) coché(s)${shs.length?`, ${shs.length} fichier(s) de travail`:""}${nf?`, ${nf} fichier(s) d'archive`:""}).`}
+async function backupNow(){const o={iepp:3,kind:"sauvegarde",at:Date.now(),state:ST,files:await serialize(()=>true)};o.state={...ST,req:null,syncPass:""};
+  await saveFile(`sauvegarde-iepp-${ST.lic?ST.lic.cid:"x"}-${new Date().toISOString().slice(0,10)}.json`,jsonBlob(o));ST.lastBackup=Date.now();persist();remind();if(view==="xch")drawXch()}
+async function restoreFile(file){if(!file)return;const o=JSON.parse(await file.text());if(o.iepp!==3||o.kind!=="sauvegarde"||!o.state)throw new Error("Ce fichier n'est pas une sauvegarde de l'application.");
+  const l=o.state.lic&&o.state.lic.trial?{...o.state.lic}:await readCode(o.state.lic&&o.state.lic.code);if(Object.keys(ST.work).length&&!confirm("Remplacer les données actuelles de cet appareil par la sauvegarde ?"))return;
+  const nom=o.state.lic.nom;ST={...ST,...o.state,lic:{...l,nom},owner:ownerKey(l),maxSeen:Math.max(ST.maxSeen||0,o.state.maxSeen||0,Date.now()),req:null,lastBackup:o.at,locked:false,syncPass:ST.syncPass,ann:ST.ann,annSerial:ST.annSerial,annChecked:ST.annChecked};
+  await fClear();await deserialize(o.files,{});persist();const s=licState(ST.lic);if(s==="ok")enterApp();else{alert("Données restaurées. "+(s==="expired"?"Votre code a expiré : saisissez le nouveau code pour continuer.":"Vérifiez la date de votre appareil."));showGate("code",s)}}
+async function drawXch(){const x=$("xch");if(!ST.lic){x.innerHTML="";return}const iepp=ST.lic.role==="iepp";
+  const recv=CAT.filter(s=>ST.recv[s.id]).map(s=>`<div class="afile"><span style="font-size:24px">${s.icon}</span><div class="m"><b>${esc(s.name)}</b><small>Reçu le ${fdt(ST.recv[s.id].at)} de ${esc(ST.recv[s.id].nom)} · ${Object.values(ST.recv[s.id].items).filter(i=>i.v).length} coché(s)</small></div></div>`).join("");
+  x.innerHTML=(iepp?`<div class="acard"><h3>📥 Recevoir le travail des services</h3><p class="hint" style="font-size:14px">Chaque service vous envoie un fichier (par WhatsApp ou e-mail). Importez-les ici : le tableau de suivi se met à jour.</p><input type="file" id="xi" accept=".json,application/json" multiple><p id="xim" class="okt" style="color:#166534"></p><p class="err" id="xer"></p>${recv||`<p class="hint">Aucun envoi reçu pour le moment.</p>`}</div>`
+   :`<div class="acard"><h3>📤 Envoyer mon travail à l'IEPP</h3><p class="hint" style="font-size:14px">Crée un fichier avec les documents cochés et vos fichiers de travail (si la synchronisation automatique est impossible). Envoyez-le à votre IEPP par WhatsApp ou e-mail : il l'importe et voit votre avancement.</p><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="xf" style="width:auto"> Inclure les fichiers de l'archive de l'année (peut être volumineux)</label><button class="btn" id="xs" style="margin-top:12px">Préparer le fichier et l'envoyer</button></div>`)+
+  `<div class="acard"><h3>💾 Sauvegarde de mes données</h3><p class="hint" style="font-size:14px">Dernière sauvegarde : <b>${ST.lastBackup?fdt(ST.lastBackup):"jamais"}</b>. La sauvegarde contient votre code, vos cases cochées, vos bilans et vos fichiers d'archive. <b>Faites-en une régulièrement</b> et gardez-la ailleurs (WhatsApp à vous-même, Google Drive, clé USB) : c'est ce qui permet de tout retrouver après une désinstallation.</p><button class="btn" id="bk">💾 Sauvegarder maintenant</button>
+   <label style="margin-top:14px">Restaurer depuis une sauvegarde</label><input type="file" id="rs" accept=".json,application/json"><p class="err" id="rer"></p></div>`;
+  if(window.drawMsgs)drawMsgs(x);
+  $("bk").onclick=backupNow;$("rs").onchange=async e=>{try{await restoreFile(e.target.files[0])}catch(x){$("rer").textContent=x.message}};
+  if($("xs"))$("xs").onclick=()=>exportWork($("xf").checked);
+  if($("xi"))$("xi").onchange=async e=>{const msgs=[],errs=[];for(const f of e.target.files){try{msgs.push(await importWork(f))}catch(x){errs.push(f.name+" : "+x.message)}}render();drawXch();$("xim").innerHTML=msgs.map(esc).join("<br>");$("xer").innerHTML=errs.map(esc).join("<br>")}}
+
+/* ---------- Versions et annonces de mise à jour (signées par l'administrateur) ---------- */
+const verParts=v=>{const m=/^V?(\d+)\.(\d+)\.(\d+)$/i.exec(String(v||"").trim());return m?[+m[1],+m[2],+m[3]]:null};
+const verCmp=(a,b)=>{const x=verParts(a),y=verParts(b);if(!x||!y)return 0;for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i]?1:-1;return 0};
+const okUrl=u=>{try{return typeof u==="string"&&u.length<=600&&new URL(u).protocol==="https:"}catch(e){return false}};
+async function readAnn(raw){
+  if(!(window.crypto&&crypto.subtle))throw new Error("Ce navigateur ne peut pas vérifier l'annonce.");
+  const s=String(raw||"").replace(/\s+/g,""),m=/^ANN\.([\w-]+)\.([\w-]+)$/.exec(s);
+  if(!m)throw new Error("Annonce invalide : collez le code complet, qui commence par ANN.");
+  let ok=false,p;try{const pl=b64u.d(m[1]);ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await pubKey(),b64u.d(m[2]),pl);p=JSON.parse(dec(pl))}catch(e){}
+  if(!ok||!p||p.k!=="a"||!(p.n>0))throw new Error("Annonce invalide : elle n'a pas été publiée par l'administrateur.");
+  if(p.x)return{n:p.n,x:true};
+  if(!verParts(p.v))throw new Error("Annonce invalide (numéro de version).");
+  const links=[["a","📱 Télécharger l'APK (Android)"],["z","📦 Télécharger le ZIP (PC)"],["e","💻 Installateur Windows (.exe)"]].filter(([k])=>okUrl(p[k])).map(([k,l])=>({url:p[k],label:l}));
+  return{n:p.n,v:"V"+verParts(p.v).join("."),t:String(p.t||"").slice(0,120),m:String(p.m||"").slice(0,800),d:p.d,links};
+}
+async function applyAnn(raw,manual){const a=await readAnn(raw);
+  if(a.n<=(ST.annSerial||0)){if(manual)throw new Error("Cette annonce est déjà enregistrée, ou plus ancienne que celle de cet appareil.");return false}
+  ST.annSerial=a.n;ST.ann=a.x?null:a;persist();drawAnn();return true}
+async function checkAnn(){const u=CFG.ANNOUNCE_URL;if(!u||navigator.onLine===false)return;
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",signal:c.signal});clearTimeout(t);if(!r.ok)return;
+    const j=await r.json();ST.annChecked=Date.now();if(j&&typeof j.annonce==="string")await applyAnn(j.annonce,false);else persist()}catch(e){}}
+function annHtml(){const a=ST.ann;if(!a||verCmp(a.v,CFG.APP_VERSION)<=0)return"";
+  return `<div class="ann"><div class="ann-w"><div class="ann-i">📢</div><div class="ann-b"><b class="ann-t">${esc(a.t||"Nouvelle version disponible")}</b><p class="ann-v">Votre version : <b>${esc(CFG.APP_VERSION)}</b> &nbsp;→&nbsp; Nouvelle version : <b>${esc(a.v)}</b></p>${a.m?`<p class="ann-m">${esc(a.m)}</p>`:""}
+   <div class="ann-l">${a.links.length?a.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join(""):`<span>Contactez l'administrateur pour obtenir la mise à jour.</span>`}</div>
+   <p class="ann-n">Cette annonce disparaît automatiquement dès que la mise à jour est installée. Vos données sont conservées : pensez à faire une sauvegarde avant (onglet Échanges).</p></div></div></div>`}
+function drawAnn(){const h=annHtml();$("ann").innerHTML=h;const g=document.getElementById("gann");if(g)g.innerHTML=h;
+  if(ST.ann&&!h){ST.ann=null;persist()}}   // version installée = annonce effacée
+
+/* ---------- Aide : questions fréquentes + demande d'aide à l'administrateur ---------- */
+const FAQ=[
+["Mon code d'accès est refusé (« Code invalide »)","Collez le code <b>en entier</b>, tel qu'il a été reçu (il commence par <code>IEPP.</code> et fait environ 175 caractères). Ne le retapez pas : utilisez <b>Copier / Coller</b> (sur WhatsApp : appui long sur le message > Copier). Vérifiez aussi qu'il s'agit bien du code de <b>votre</b> profil, et que l'application est à jour."],
+["Mon code a expiré","Faites une nouvelle demande dans <b>Obtenir l'accès</b> (choisissez « Renouvellement » pour une IEPP, avec le code circonscription CI-XXXXX ; les services refont leur demande avec le même code circonscription). Vos données sont conservées."],
+["J'ai payé mais je n'ai pas reçu mon code","Vérifiez que vous avez bien envoyé <b>le message ET la capture d'écran</b> du paiement (onglet « Obtenir l'accès » > « Ma demande »). L'administrateur vérifie le paiement avant de vous envoyer le code par WhatsApp. Sans nouvelle, utilisez le formulaire ci-dessous (catégorie « Paiement »)."],
+["Le bouton WhatsApp ou e-mail ne s'ouvre pas","Vérifiez que WhatsApp ou une application e-mail est installée. Sinon, utilisez le bouton « Copier le message » puis envoyez-le vous-même à <b>+225 07 09 13 45 97</b> ou à <b>bakayokosoualiho45@gmail.com</b>, avec la capture d'écran."],
+["J'ai perdu mes données / j'ai réinstallé l'application","Les données sont sur l'appareil. Si vous avez une <b>sauvegarde</b> : écran d'accès > <b>Restaurer</b> > choisissez le fichier. Sans sauvegarde, elles ne peuvent pas être récupérées. Pensez à sauvegarder régulièrement (onglet Échanges)."],
+["Comment sauvegarder et restaurer mes données ?","Onglet <b>Échanges</b> > « Sauvegarder maintenant » : un fichier est créé (code, cases cochées, bilans, fichiers d'archive). Gardez-le ailleurs (WhatsApp à vous-même, Google Drive, clé USB). Pour restaurer : écran d'accès > <b>Restaurer</b>."],
+["Comment envoyer mon travail à l'IEPP ?","<b>Service</b> : onglet Échanges > « Préparer le fichier et l'envoyer », puis transmettez le fichier à votre IEPP (WhatsApp, e-mail). <b>IEPP</b> : onglet Échanges > « Recevoir le travail des services » > importez les fichiers reçus."],
+["Comment installer l'application ?","<b>Android</b> : ouvrez le fichier APK, autorisez « sources inconnues » si demandé. <b>PC</b> : lancez le programme d'installation (.exe) ou ouvrez le fichier HTML. L'application fonctionne sans internet."],
+["Comment faire la mise à jour ?","Quand une nouvelle version existe, une <b>annonce orange</b> apparaît tout en haut de l'application avec les liens de téléchargement (APK, ZIP, installateur). Téléchargez et installez : l'annonce disparaît toute seule. <b>Vos données sont conservées</b> (faites quand même une sauvegarde avant)."],
+["L'application dit que la date de mon appareil est incorrecte","Corrigez la date et l'heure de votre téléphone ou ordinateur (réglage « automatique »), puis relancez l'application."],
+["Mon fichier d'archive est refusé","Formats acceptés : PDF, images (JPG, PNG), Word, Excel, PowerPoint, texte. Taille maximale : 30 Mo par fichier. Compressez ou découpez le fichier si besoin."],
+["Je change de téléphone ou d'ordinateur","Sur l'ancien appareil : Échanges > Sauvegarder. Sur le nouveau : installez l'application > Restaurer. Le <b>même code d'accès</b> fonctionne sur plusieurs appareils."]
+];
+const HELP_CATS=["Installation de l'application","Code d'accès","Paiement / demande de code","Utilisation des documents","Archive et fichiers","Sauvegarde / données perdues","Échanges avec l'IEPP ou les services","Mise à jour de l'application","Autre difficulté"];
+const platform=()=>{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return"Application Android";if(/Electron/i.test(navigator.userAgent))return"Application Windows";return"Navigateur ("+((navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||["inconnu"])[0])+")"};
+let HELP=null;
+function renderHelp(el){
+  const q=s=>el.querySelector(s);
+  if(HELP){el.innerHTML=`<div class="acard"><h3>🆘 Demande d'aide préparée</h3><p class="hint" style="font-size:14px">${esc(HELP.resume)}</p><p>Envoyez le message au développeur :</p>
+   <button class="btn" id="h1">💬 Envoyer par WhatsApp</button><button class="btn alt" id="h2" style="margin-top:8px">✉️ Envoyer par e-mail</button>${HELP.proofData?`<button class="btn alt" id="h3" style="margin-top:8px">📎 Envoyer la capture d'écran du problème</button>`:""}<button class="btn alt" id="h4" style="margin-top:8px">Copier le message</button><button class="btn alt" id="h5" style="margin-top:14px">Nouvelle demande d'aide</button></div>`;
+    q("#h1").onclick=()=>openUrl(waUrl(HELP.msg));q("#h2").onclick=()=>openUrl(mailUrl(HELP.msg,HELP.subj,true));if(q("#h3"))q("#h3").onclick=()=>shareProof(HELP,"Capture du problème — PRISME");q("#h4").onclick=e=>copyText(HELP.msg,e.target);q("#h5").onclick=()=>{HELP=null;renderHelp(el)};return}
+  el.innerHTML=`<div class="acard"><h3>🆘 Aide</h3><p class="hint" style="font-size:14px;margin:0 0 8px">Une difficulté ? Consultez les réponses ci-dessous, ou envoyez-nous votre problème : vous recevrez de l'aide par WhatsApp ou e-mail.</p>
+   <input type="search" id="fq" placeholder="Rechercher dans l'aide…">${FAQ.map(([t,r])=>`<details class="faq"><summary>${esc(t)}</summary><div>${r}</div></details>`).join("")}</div>
+  <div class="acard"><h3>✍️ Demander de l'aide</h3><label>Type de difficulté</label><select id="hc">${HELP_CATS.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+   <label>Décrivez votre problème</label><textarea id="hp" rows="4" placeholder="Que s'est-il passé ? Quel message s'affiche ? Qu'avez-vous essayé ?"></textarea>
+   <div class="grid2"><div><label>Votre nom</label><input id="hn" value="${esc(ST.lic?ST.lic.nom:"")}"></div><div><label>Votre téléphone</label><input id="ht" type="tel"></div></div>
+   <label>Capture d'écran du problème (facultatif)</label><input id="hf" type="file" accept="image/*"><p class="err" id="her"></p>
+   <div class="send"><button class="btn" id="hw">💬 Envoyer par WhatsApp</button><button class="btn alt" id="he">✉️ Envoyer par e-mail</button></div>
+   <p class="hint">Envoyé à : WhatsApp <b>${esc(fmtPhone(waNum()))}</b> ou e-mail <b>${esc(CFG.ADMIN_EMAIL)}</b>. Les informations techniques (version, appareil) sont ajoutées automatiquement pour vous aider plus vite.</p></div>
+  <div class="acard"><h3>🔄 Mises à jour</h3><p class="hint" style="font-size:14px;margin:0 0 6px">Version installée : <b>${esc(CFG.APP_VERSION)}</b>. Si l'administrateur vous a envoyé un <b>code d'annonce</b> (commençant par <code>ANN.</code>), collez-le ici pour afficher l'annonce de mise à jour.</p>
+   <textarea id="an" rows="3" placeholder="ANN.xxxxxxxx…" spellcheck="false"></textarea><p class="err" id="aner"></p><button class="btn alt" id="anb">Enregistrer l'annonce</button></div>`;
+  q("#fq").oninput=e=>{const t=e.target.value.toLowerCase();el.querySelectorAll(".faq").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(t)?"":"none")};
+  q("#anb").onclick=async()=>{const er=q("#aner");er.textContent="";try{const ok=await applyAnn(q("#an").value,true);er.style.color="#166534";er.textContent=ok?(ST.ann?"✔ Annonce enregistrée : elle s'affiche en haut de l'application.":"✔ L'annonce a été retirée par l'administrateur."):"";q("#an").value=""}catch(e){er.style.color="";er.textContent=e.message}};
+  const send=ch=>{const er=q("#her");er.textContent="";
+    (async()=>{try{const p=q("#hp").value.trim(),n=q("#hn").value.trim(),t=q("#ht").value.trim(),c=q("#hc").value;
+      if(p.length<10)throw new Error("Décrivez votre problème en quelques mots (10 caractères minimum).");if(n.length<3)throw new Error("Indiquez votre nom.");if(t.replace(/\D/g,"").length<8)throw new Error("Indiquez un numéro de téléphone valide.");
+      const l=ST.lic,tech=[`Version de l'application : ${CFG.APP_VERSION}`,`Appareil : ${platform()}`,`Date : ${new Date().toLocaleString("fr-FR")}`,l?`Profil : ${l.role==="iepp"?"IEPP":"Service "+l.service} · ${l.circ} (${l.cid}) · code valable jusqu'au ${fdt(l.exp)}`:"Profil : application non activée"];
+      let proofData=null;const f=q("#hf").files[0];if(f)proofData="data:image/jpeg;base64,"+await blobToB64(await shrink(f));
+      const msg=["DEMANDE D'AIDE — PRISME",`Type de difficulté : ${c}`,"",`Problème : ${p}`,"",`Nom : ${n}`,`Téléphone : ${t}`,"","— Informations techniques —",...tech].join("\n");
+      HELP={msg,subj:`Demande d'aide PRISME — ${c}`,resume:`${c} · ${n} · ${CFG.APP_VERSION}`,proofData,fileName:"capture-probleme.jpg"};openUrl(ch==="mail"?mailUrl(msg,HELP.subj,true):waUrl(msg));renderHelp(el)}
+    catch(e){er.textContent=e.message}})()};
+  q("#hw").onclick=()=>send("wa");q("#he").onclick=()=>send("mail");
+}
+
+/* ---------- Événements ---------- */
+$("list").addEventListener("click",e=>{const li=e.target.closest("li");if(li)toggle(li.dataset.s,li.dataset.id)});
+$("list").addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.matches("li")){e.preventDefault();toggle(e.target.dataset.s,e.target.dataset.id)}});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){active=b.dataset.id;tabs();render()}});
+$("q").addEventListener("input",e=>{query=e.target.value;render()});$("ess").addEventListener("change",e=>{onlyEss=e.target.checked;render()});
+$("print").onclick=()=>window.print();
+$("csv").onclick=()=>{const rows=["Service;Document;Description;Essentiel;Fait;Fait par"];SVCS().forEach(s=>s.items.forEach(i=>{const e=eff(s.id,i.id);rows.push([s.name,i.label,i.desc,i.essential?"Oui":"Non",e?"Oui":"Non",e?e.by:""].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";"))}));
+  saveFile("referentiel-iepp-cote-divoire.csv",new Blob(["\uFEFF"+rows.join("\n")],{type:"text/csv;charset=utf-8;"}))};
+$("rz").onclick=()=>{setView("arch");setTimeout(()=>{const c=$("cl");if(c)c.scrollIntoView({behavior:"smooth"})},400)};
+$("adm").onclick=()=>showGate("admin");
+$("lock").onclick=()=>{if(confirm("Changer de code d'accès ?\n\nVos données restent sur cet appareil. Vous pourrez saisir un nouveau code (renouvellement) ou le même code."))showGate("code")};
+$("how").onclick=()=>alert("INSTALLER L'APPLICATION\n\n📱 Téléphone ou tablette Android : installez le fichier APK fourni par votre administrateur.\n\n💻 PC Windows : lancez le programme d'installation (.exe).\n🍎 Mac : ouvrez le fichier .dmg et glissez PRISME dans Applications.\n🐧 Linux : rendez le fichier .AppImage exécutable puis lancez-le.\n\n🌐 Tout appareil (dont iPhone et iPad) : ouvrez le fichier HTML ou l'adresse en ligne fournie dans le navigateur, puis « Ajouter à l'écran d'accueil ».\n\nL'application fonctionne sans internet.");
+addEventListener("keydown",e=>{if(e.key==="/"&&ST.lic&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&view==="docs"){e.preventDefault();$("q").focus()}});
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").style.display="inline-block"});$("inst").onclick=async()=>{if(dp){dp.prompt();dp=null;$("inst").style.display="none"}};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function tick(){const d=new Date();$("clk").textContent="📅 "+d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · 🕒 "+ftm(d)+" · Année scolaire "+yl(schoolYear())}tick();setInterval(tick,15000);
+window.PRISME_HOST={saveFile,openUrl,copyText};
+$("copy").innerHTML=copyHtml();
+addEventListener("online",checkAnn);setInterval(()=>{if(Date.now()-(ST.annChecked||0)>3*3600e3)checkAnn()},15*60e3);
+(async()=>{load();drawAnn();checkAnn();
+  if(!ST.lic){showGate(ST.req?"buy":"code");return}
+  try{const l=ST.lic.trial?ST.lic:await readCode(ST.lic.code);ST.lic={...l,nom:ST.lic.nom};const s=licState(ST.lic);
+    if(s==="ok"&&!ST.locked){ST.maxSeen=Math.max(ST.maxSeen||0,Date.now());persist();enterApp()}else showGate(ST.lic.trial&&s==="expired"?"buy":"code",s==="ok"?"locked":s)}
+  catch(e){showGate("code");const er=$("er");if(er)er.textContent=e.message}})();
+
+</script>
+</body>
+</html>
