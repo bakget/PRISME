@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IEPP CI">
+<meta name="description" content="Référentiel des documents et outils d'un IEPP - Inspection de l'Éducation Préscolaire et Primaire en Côte d'Ivoire (MENA)">
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Référentiel IEPP — Côte d'Ivoire</title>
+<style>
+:root{--o:#c2410c;--o2:#ea580c;--g:#065f46;--bg:#f8fafc;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,#ea580c,#c2410c 55%,#065f46);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 28px}
+.w{max-width:1080px;margin:0 auto}
+.kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffedd5;margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(22px,5vw,36px);line-height:1.15;margin:6px 0}
+.sub{margin:0;color:#ffedd5;font-size:14px}
+.intro{max-width:700px;color:#fff7ed;font-size:14px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 14px}
+.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#ffedd5}
+main{padding:16px}
+.bar{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+@media(min-width:760px){.bar{flex-direction:row;align-items:center}}
+.pg{flex:1}.pg .l{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#475569}
+.pg .l em{color:var(--o);font-style:normal}
+.track{height:8px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ea580c,#16a34a);transition:width .3s}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;min-width:0;flex:1 1 180px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--o2);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600}
+.btn.alt{background:#fff;color:#334155;border:1px solid #cbd5e1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:#e2e8f0;border-radius:12px;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;padding:8px 14px;border-radius:9px;font-size:14px;color:#334155}
+.tab.on{background:var(--o2);color:#fff;font-weight:600}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#334155;padding:0 4px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.ch{color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px;flex:none}
+.ch h2{font-size:16px;margin:0;line-height:1.25}.ch small{opacity:.85;font-size:12px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;padding:14px 16px;border-top:1px solid #f1f5f9;cursor:pointer}
+li:hover{background:#f8fafc}
+.cb{width:22px;height:22px;border:2px solid #cbd5e1;border-radius:50%;flex:none;margin-top:1px;display:grid;place-items:center;color:#fff;font-size:13px}
+li.done .cb{background:var(--o2);border-color:var(--o2)}
+li.done .t{text-decoration:line-through;color:#94a3b8}
+.t{font-weight:600;font-size:14px}.d{font-size:12px;color:var(--mu);margin:3px 0 0}
+.tag{font-size:11px;border:1px solid;border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap;font-weight:500}
+.empty{text-align:center;padding:50px 16px;background:#fff;border:2px dashed #cbd5e1;border-radius:16px;color:var(--mu)}
+footer{text-align:center;font-size:12px;color:var(--mu);padding:24px 16px 40px;border-top:1px solid var(--bd);margin-top:20px}
+footer b{color:#475569}
+#inst{display:none}
+#gate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#ea580c,#c2410c 55%,#065f46);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 24px;display:none}
+.gc{max-width:460px;margin:0 auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.gc h2{font-family:Georgia,serif;margin:0 0 4px;font-size:22px}.gc p{margin:6px 0;font-size:14px;color:#475569}
+.gc label{display:block;font-size:13px;font-weight:600;margin:12px 0 3px;color:#334155}.gc input,.gc select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.gc .btn{width:100%;margin-top:14px;padding:12px}.gt{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px;margin:14px 0 4px}
+.gt button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;color:#334155}.gt button.on{background:var(--o2);color:#fff}
+.gc p.err,.acard p.err{color:#b91c1c}.gc p.okt{margin:4px 0;font-size:13px}
+.err{color:#b91c1c;font-weight:600;font-size:14px;min-height:20px}.pay{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin:12px 0;font-size:14px}
+.pay b.pr{font-size:22px;color:#c2410c;display:block}.okc{background:#dcfce7;border:1px solid #86efac;border-radius:12px;padding:14px;text-align:center;margin:10px 0}
+.okc code{display:block;font-size:24px;font-weight:800;letter-spacing:.06em;margin:6px 0;user-select:all}.bar2{display:none;font-size:12px;color:#fff;background:#065f46;padding:6px 12px;text-align:center}
+.circ{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;font-size:14px;display:none}.circ:not(:empty){display:block}
+.circ code{background:#fff;color:#9a3412;padding:2px 8px;border-radius:6px;font-weight:800;user-select:all}
+.dash{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}.dash h3{margin:0 0 10px;font-size:15px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.dc{text-align:left;background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;color:var(--tx)}.dc:hover{border-color:var(--o2)}
+.ic2{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px}.dc small{color:var(--mu);font-size:12px}.dc>span:nth-of-type(2){font-size:13px;color:#475569}
+.st.active{color:#166534!important;font-weight:600}.st.pending{color:#b45309!important;font-weight:600}.by{font-size:11px;color:#16a34a;margin:3px 0 0;font-weight:600}.okt{font-size:13px;font-weight:600;margin:4px 0;min-height:18px}
+
+.net{border-radius:12px;padding:9px 14px;font-size:13px;margin-bottom:12px;border:1px solid}
+.net.on{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.net.off{background:#fff7ed;border-color:#fed7aa;color:#9a3412}.net.sync{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.vnav{display:flex;gap:8px;margin-bottom:12px}.vnav:empty{display:none}
+.vb{flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:#fff;font-weight:700;color:#334155}.vb.on{background:var(--o2);color:#fff;border-color:var(--o2)}
+.amt{background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff;border-radius:14px;padding:14px;text-align:center;margin:12px 0}.amt b{display:block;font-size:32px;line-height:1.2}.amt small{opacity:.92;font-size:13px}
+.pm{display:flex;gap:6px;flex-wrap:wrap}.pm button{flex:1 1 90px;padding:11px 6px;border:2px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:700;color:#334155}.pm button.on{border-color:var(--o2);background:#fff7ed;color:#9a3412}
+.pbox{background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+.pbox .num{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:20px;font-weight:800;letter-spacing:.03em}
+.pbox .btn{width:auto!important;margin:6px 6px 0 0!important;padding:9px 12px!important;font-size:14px;display:inline-block;text-decoration:none;text-align:center}.pbox a.pl{background:#16a34a;color:#fff}
+.qr{width:230px;max-width:75%;display:block;margin:8px auto;border-radius:12px;border:1px solid var(--bd)}.hint{font-size:12px;color:#64748b}.gc h4{margin:18px 0 0;font-size:15px}
+.acard{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}.acard h3{margin:0 0 8px;font-size:16px}
+.acard label{display:block;font-size:13px;font-weight:600;margin:10px 0 2px;color:#334155}.acard input,.acard select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.afile{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9}.afile .m{flex:1;min-width:0}.afile .m b{display:block;font-size:14px;overflow-wrap:anywhere}.afile small{color:var(--mu);font-size:12px}
+.afile .btn{padding:8px 11px}.ybar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ybar select{width:auto}
+@media(min-width:1000px){#arch{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#arch .acard{margin-bottom:0}#arch>.acard:first-child,#arch>.empty{grid-column:1/-1}}
+@media print{.vnav{display:none}}
+/* ---- Confort PC + téléphone ---- */
+.w{max-width:1240px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 4px 12px rgba(15,23,42,.08)}
+:focus-visible{outline:3px solid #fb923c;outline-offset:2px;border-radius:6px}
+li:focus-visible{outline-offset:-3px}
+@media(min-width:1000px){
+ #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ #list .card{margin-bottom:0}#list .card:only-child,#list .empty{grid-column:1/-1}
+ #list .card:only-child ul{columns:2;column-gap:0}#list .card:only-child li{break-inside:avoid}
+ main{padding:24px}.bar{padding:16px 18px}
+}
+@media(pointer:coarse){li{padding:16px;min-height:60px}.btn,.tab,input,select{min-height:46px}.cb{width:26px;height:26px}}
+@media(max-width:420px){header{padding-left:12px;padding-right:12px}main{padding:12px}.ctl .btn{flex:1 1 auto}}
+.alink{text-align:center;margin:16px 0 4px}.alink a{color:#fff;font-size:15px;font-weight:600;text-decoration:underline}
+a.help{display:inline-block}
+.help{background:none;border:0;color:#475569;text-decoration:underline;font-size:13px;padding:6px}
+@media print{header .stats,.bar,.tabs,.net{display:none}li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="bar2" id="exp"></div>
+<div id="gate"></div>
+<header><div class="w">
+<p class="kick">République de Côte d'Ivoire · MENA</p>
+<h1>Référentiel des documents &amp; outils d'un IEPP</h1>
+<p class="sub">Inspection de l'Éducation Préscolaire et Primaire</p>
+<p class="intro">Inventaire des pièces administratives, pédagogiques et de contrôle nécessaires au bon fonctionnement de chaque service d'une IEPP, conformément aux textes du Ministère de l'Éducation Nationale et de l'Alphabétisation.</p>
+<div class="stats" id="stats"></div>
+<div class="circ" id="circ"></div>
+</div></header>
+<main class="w">
+<div class="vnav" id="vnav"></div>
+<div class="net" id="net" style="display:none"></div>
+<div id="docs">
+<div class="bar">
+<div class="pg"><div class="l"><span>Avancement de la constitution des dossiers</span><em id="pct">0%</em></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="ctl">
+<input type="search" id="q" placeholder="Rechercher un document…" aria-label="Rechercher">
+<button class="btn" id="csv">⬇ Exporter CSV</button>
+<button class="btn alt" id="sync">↻ Actualiser</button>
+<button class="btn alt" id="print">🖨 Imprimer</button>
+<button class="btn alt" id="inst">📲 Installer</button>
+</div></div>
+<div id="dash"></div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<label class="chk"><input type="checkbox" id="ess"> Afficher uniquement les pièces essentielles</label>
+<div id="list" style="margin-top:14px"></div>
+</div>
+<div id="arch" style="display:none"></div>
+<footer>
+<p><b>République de Côte d'Ivoire — Union · Discipline · Travail</b></p>
+<p>Ministère de l'Éducation Nationale et de l'Alphabétisation (MENA)</p>
+<p>Référentiel indicatif — à adapter selon les textes réglementaires en vigueur (DRENA, IGE, DECO, SIGE).</p>
+<p><a class="help" href="${API}/admin" id="adm" target="_blank" rel="noopener" onclick="return adminLink(event)">🔐 Espace administrateur</a></p>
+<p><button class="help" id="how">📲 Installer l'application sur téléphone ou ordinateur</button></p>
+<p><button class="btn alt" id="rz" style="font-size:12px;padding:6px 10px">🔄 Remettre mes données à zéro (nouvelle année)</button></p>
+<p><button class="btn alt" id="lock" style="font-size:12px;padding:6px 10px">Se déconnecter</button></p>
+</footer>
+</main>
+<script>
+const API=(window.API_BASE||(()=>{try{return localStorage.getItem("iepp-ci-api")}catch(e){return ""}})()||"").replace(/\/$/,"");
+const DEFAULT_SERVICES=[["direction","Service de la Direction de l'IEPP"],["pedagogie","Service Pédagogique"],["examens","Service des Examens et Évaluations"],["personnel","Service du Personnel et des Ressources Humaines"],["finances","Service Administratif et Financier"],["scolarite","Service de la Scolarité et des Statistiques"],["inspection","Service de l'Inspection et du Contrôle"],["vie","Service de la Vie Scolaire et des Partenariats"]].map(([id,name])=>({id,name}));
+const TOK="iepp-ci-token",REQ="iepp-ci-req",CACHE="iepp-ci-content",DEV="iepp-ci-device";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let S=null,SERVICES=[],checked={},meta={},active="all",query="",onlyEss=false,total=0,ess=0,buyType="iepp";
+const QK="iepp-ci-queue";
+let queue=[];try{queue=JSON.parse(ls.get(QK)||"[]")}catch(e){queue=[]}
+const qsave=()=>ls.set(QK,JSON.stringify(queue));
+let online=navigator.onLine!==false,flushing=false;
+async function call(path,opt={}){let r;try{r=await fetch(API+path,opt)}catch(e){const x=new Error(API?"Impossible de joindre le serveur. Vérifiez votre connexion internet.":"L'application n'est pas reliée à un serveur. Saisissez l'adresse de votre serveur dans l'encadré rouge ci-dessus.");x.status=0;online=false;netUI();throw x}let j={};try{j=await r.json()}catch(e){}online=true;if(!r.ok){const e=new Error(j.error||([404,405,501].includes(r.status)?"Ce site n'est pas relié à son serveur (adresse introuvable). Saisissez l'adresse du serveur dans l'encadré rouge ci-dessus.":"Erreur serveur"));e.status=r.status;throw e}return j}
+const post=(p,b,h={})=>call(p,{method:"POST",headers:{"Content-Type":"application/json",...h},body:JSON.stringify(b)});
+const auth=()=>({Authorization:"Bearer "+ls.get(TOK)});
+const fdate=t=>new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+
+/* ---------- Affichage ---------- */
+function tabs(){
+  const t=$("tabs");if(!S||S.role!=="iepp"){t.style.display="none";return}t.style.display="flex";
+  t.innerHTML=[["all","Tous"],...SERVICES.map(s=>[s.id,s.short])].map(([id,l])=>`<button class="tab${id===active?" on":""}" role="tab" data-id="${id}">${esc(l)}</button>`).join("");
+}
+function stats(){
+  const n=SERVICES.reduce((a,s)=>a+s.items.filter(i=>checked[i.id]).length,0),p=total?Math.round(n/total*100):0;
+  $("stats").innerHTML=[[SERVICES.length,SERVICES.length>1?"Services suivis":"Service"],[total,"Documents recensés"],[ess,"Pièces essentielles"],[n+"/"+total,"Cochés"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("pct").textContent=p+"%";$("fill").style.width=p+"%";
+}
+function banner(){
+  if(!S)return;
+  $("circ").innerHTML=`🏫 <b>${esc(S.circ.name)}</b> · `+(S.role==="iepp"?"Chef de circonscription — accès à tous les services":`Service : <b>${esc(SERVICES[0].name)}</b>`)+` · ${esc(S.nom)}`+
+   (S.role==="iepp"?`<br>Code circonscription à communiquer à vos agents de service : <code>${esc(S.circ.id)}</code>`:"");
+}
+function dash(){
+  const d=$("dash");if(!S||S.role!=="iepp"){d.innerHTML="";return}
+  d.innerHTML=`<div class="dash"><h3>Services de la circonscription — code d'accès et travail de chacun</h3><div class="dg">`+SERVICES.map(s=>{
+    const n=s.items.length,k=s.items.filter(i=>checked[i.id]).length,p=n?Math.round(k/n*100):0,sv=(S.svc||{})[s.id]||{status:"none"};
+    return `<button class="dc" data-id="${s.id}"><span class="ic2" style="background:${s.c2}">${s.icon}</span><b>${esc(s.short)}</b><span>${k}/${n} · ${p}%</span><div class="track"><div class="fill" style="width:${p}%"></div></div><small class="st ${sv.status}">${sv.status==="active"?"🔑 Code actif · "+esc(sv.nom):sv.status==="pending"?"⏳ Code demandé, validation en cours":"Aucun code — service non souscrit"}</small></button>`}).join("")+`</div></div>`;
+  d.querySelectorAll(".dc").forEach(b=>b.onclick=()=>{active=b.dataset.id;tabs();render();$("list").scrollIntoView({behavior:"smooth"})});
+}
+function render(){
+  const q=query.trim().toLowerCase();let html="",any=false;
+  for(const s of SERVICES){
+    if(active!=="all"&&s.id!==active)continue;
+    const items=s.items.filter(i=>(!q||(i.label+" "+i.desc).toLowerCase().includes(q))&&(!onlyEss||i.essential));
+    if(!items.length)continue;any=true;
+    const done=items.filter(i=>checked[i.id]).length;
+    html+=`<section class="card"><div class="ch" style="background:linear-gradient(90deg,${s.c1},${s.c2})"><div class="ic">${s.icon}</div><div><h2>${esc(s.name)}</h2><small>${items.length} document(s) · ${done} coché(s)</small></div></div><ul>`+
+    items.map(i=>{const m=meta[i.id];return `<li class="${checked[i.id]?"done":""}" data-id="${i.id}" role="checkbox" aria-checked="${!!checked[i.id]}" tabindex="0"><span class="cb">${checked[i.id]?"✓":""}</span><div><span class="t">${esc(i.label)}</span>${i.essential?`<span class="tag" style="color:${s.c2};border-color:${s.c1}">Essentiel</span>`:""}<p class="d">${esc(i.desc)}</p>${checked[i.id]&&m?`<p class="by">✔ ${esc(m.by)} · ${fdate(m.at)}</p>`:""}</div></li>`}).join("")+`</ul></section>`;
+  }
+  $("list").innerHTML=any?html:`<div class="empty"><div style="font-size:32px">🔍</div><p><b>Aucun résultat</b></p><p>Essayez un autre mot-clé.</p></div>`;
+  stats();dash();
+}
+function overlay(){queue.forEach(q=>{if(!SERVICES.some(s=>s.items.some(i=>i.id===q.item)))return;if(q.value){checked[q.item]=true;meta[q.item]={by:S.nom,at:q.at}}else{delete checked[q.item];delete meta[q.item]}})}
+function netUI(){const n=$("net");if(!n)return;if(!S){n.style.display="none";return}const p=queue.length;n.style.display="block";
+ if(!online){n.className="net off";n.innerHTML="🟠 <b>Hors-ligne</b> — l'application fonctionne normalement. "+(p?`${p} modification(s) enregistrée(s) sur cet appareil, envoyée(s) automatiquement au retour d'internet.`:"Vos modifications seront envoyées automatiquement au retour d'internet.")}
+ else if(p){n.className="net sync";n.innerHTML=`🔄 Synchronisation de ${p} modification(s)…`}
+ else{n.className="net on";n.innerHTML="🟢 En ligne — tout est synchronisé"}}
+function cacheSave(){ls.set(CACHE,JSON.stringify({...S,services:SERVICES,checked,meta}))}
+async function toggle(id){
+  const v=!checked[id],at=Date.now();
+  if(v){checked[id]=true;meta[id]={by:S.nom,at}}else{delete checked[id];delete meta[id]}
+  queue=queue.filter(q=>q.item!==id);queue.push({item:id,value:v,at});qsave();cacheSave();render();netUI();flush();
+}
+async function flush(){
+  if(flushing||!queue.length||!ls.get(TOK))return;flushing=true;const ops=queue.slice(0,150);
+  try{await post("/api/work/batch",{ops},auth());queue=queue.filter(q=>!ops.some(o=>o.item===q.item&&o.at===q.at));qsave();netUI();
+    if(queue.length)setTimeout(flush,300);else await refresh()}
+  catch(e){if(e.status===401){flushing=false;lockApp();return}}
+  finally{flushing=false;netUI()}
+}
+async function syncAll(){await flush();await refresh();netUI()}
+
+/* ---------- Session ---------- */
+function unlock(j){
+  S=j;SERVICES=j.services;checked=j.checked||{};meta=j.meta||{};overlay();
+  total=SERVICES.reduce((a,s)=>a+s.items.length,0);ess=SERVICES.reduce((a,s)=>a+s.items.filter(i=>i.essential).length,0);
+  active=j.role==="iepp"?(SERVICES.some(s=>s.id===active)?active:"all"):SERVICES[0].id;
+  $("gate").style.display="none";document.body.style.overflow="";
+  const d=Math.ceil((j.expiresAt-Date.now())/864e5),b=$("exp");b.textContent=d>0?`Accès valable encore ${d} jour(s)`:"Accès expiré";b.style.display=d<=30?"block":"none";
+  banner();tabs();render();netUI();setView("docs");
+}
+function lockApp(){view="docs";AR=null;$("vnav").innerHTML="";$("arch").style.display="none";$("docs").style.display="";queue=[];qsave();ls.del(TOK);ls.del(CACHE);S=null;SERVICES=[];checked={};meta={};$("list").innerHTML="";$("dash").innerHTML="";$("circ").innerHTML="";$("tabs").style.display="none";showGate("code")}
+async function loadContent(){
+  if(!ls.get(TOK))return false;
+  try{const j=await call("/api/content",{headers:auth()});S=j;unlock(j);cacheSave();return true}
+  catch(e){
+    if(e.status===401){ls.del(TOK);ls.del(CACHE);return false}
+    try{const c=JSON.parse(ls.get(CACHE));if(c&&c.expiresAt>Date.now()){unlock(c);return true}}catch(x){}
+    return false}
+}
+async function refresh(){if(!S||!ls.get(TOK))return;try{const j=await call("/api/content",{headers:auth()});S=j;SERVICES=j.services;checked=j.checked||{};meta=j.meta||{};overlay();cacheSave();banner();render()}catch(e){if(e.status===401)lockApp()}}
+
+/* ---------- Paiement : montant automatique, moyens de paiement, preuve ---------- */
+const DEFAULT_CFG={currency:"FCFA",merchant:"BAK_DEV_APPLI",instructions:"",contact:"",
+ prices:{service:{1:5000,2:10000},iepp:{1:10000,2:20000}},
+ payments:[{id:"wave",name:"Wave",number:"07 09 13 45 97",link:"https://pay.wave.com/m/M_ci_RfQV3zI6zeuJ/c/ci/",amountParam:"amount"},
+  {id:"om",name:"Orange Money",number:"07 09 13 45 97",link:"https://multi.app.orange-money.com/app/v1/kapptivate/qrcode/odyssee/?id=codgen1-e6cd4610e7f14a8f897e4bde1cdd4cdc&v=1",amountParam:""},
+  {id:"mtn",name:"MTN Money",number:"05 46 15 40 67",link:"",amountParam:""}]};
+const QR={wave:"qr-wave.jpg",om:"qr-om.jpg"};
+let buyYears=1,buyMethod="wave";
+const fmt=n=>Number(n).toLocaleString("fr-FR");
+function shrink(file,max=1400){
+  return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(new Error("Lecture de l'image impossible."));
+    r.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error("Image illisible. Choisissez une capture d'écran JPG ou PNG."));
+      im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.8,d=c.toDataURL("image/jpeg",q);while(d.length>2000000&&q>.3){q-=.15;d=c.toDataURL("image/jpeg",q)}ok(d)};
+      im.src=r.result};r.readAsDataURL(file)});
+}
+function copyText(v,btn){const t=btn.textContent,done=()=>{btn.textContent="✔ Copié";setTimeout(()=>btn.textContent=t,1500)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(done,done);
+  else{const a=document.createElement("textarea");a.value=v;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();done()}}
+async function circCheck(inp,out){const v=inp.value.trim();if(!v){out.textContent="";return}
+  try{const j=await call("/api/circ?cid="+encodeURIComponent(v));out.textContent="✔ "+j.name;out.style.color="#166534"}catch(e){out.textContent=e.message;out.style.color="#b91c1c"}}
+function renderBuy(gb,cfg,down){
+  const C=Object.assign({},DEFAULT_CFG,cfg),pays=(C.payments&&C.payments.length)?C.payments:DEFAULT_CFG.payments,cur=C.currency||"FCFA";
+  const svcOpts=(cfg.services||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  gb.innerHTML=`<label>Vous êtes</label><select id="ty"><option value="iepp"${buyType==="iepp"?" selected":""}>L'IEPP — chef de circonscription (accès à tous les services)</option><option value="service"${buyType==="service"?" selected":""}>Agent d'un service (accès à votre service)</option></select>
+  <div id="s-iepp"><label>Inscription</label><select id="ren"><option value="">Première inscription (nouvelle circonscription)</option><option value="1">Renouvellement (je conserve mes données)</option></select>
+   <div id="s-new"><label>Nom de l'IEPP (ex. IEPP Cocody 1)</label><input id="f1"><label>DRENA (facultatif)</label><input id="f8"></div>
+   <div id="s-ren" style="display:none"><label>Code de la circonscription à renouveler</label><input id="f9" placeholder="CI-XXXXX" autocapitalize="characters"><p class="okt" id="cn2"></p></div></div>
+  <div id="s-svc" style="display:none"><label>Code circonscription (donné par votre IEPP)</label><input id="f6" placeholder="CI-XXXXX" autocapitalize="characters"><p class="okt" id="cn"></p><label>Votre service</label><select id="f7">${svcOpts}</select></div>
+  <label>Durée</label><select id="yr"><option value="1">1 an</option><option value="2">2 ans</option></select>
+  <div class="amt"><small>Montant à payer</small><b id="amt"></b><small id="amt2"></small></div>
+  <label>Moyen de paiement</label><div class="pm" id="pm"></div><div id="pp"></div>
+  <p class="hint">${esc(C.instructions||"")}</p>
+  <h4>📎 Preuve de paiement</h4>
+  <label>Votre nom et fonction</label><input id="f2"><label>Téléphone (celui qui a payé)</label><input id="f3" type="tel">
+  <label>Référence / ID de la transaction</label><input id="f5"><label>Capture d'écran du paiement (image)</label><input id="pf" type="file" accept="image/*"><img id="pv" alt="" style="display:none;max-width:100%;border-radius:10px;margin-top:8px">
+  <p class="err" id="er"></p><button class="btn" id="go">Envoyer ma demande à l'administrateur</button>
+  <p class="hint">Votre code d'accès vous sera remis après vérification de votre paiement par l'administrateur.</p>`;
+  const price=()=>((C.prices[$("ty").value]||{})[$("yr").value])||0;
+  const linkOf=p=>{if(!p.link)return"";try{const u=new URL(p.link);if(p.amountParam)u.searchParams.set(p.amountParam,price());return u.toString()}catch(e){return p.link}};
+  const panel=()=>{const p=pays.find(x=>x.id===buyMethod)||pays[0],amt=price(),digits=p.number.replace(/\s/g,"");
+    $("pm").innerHTML=pays.map(x=>`<button type="button" data-m="${esc(x.id)}" class="${x.id===p.id?"on":""}">${esc(x.name)}</button>`).join("");
+    let h=`<div class="pbox"><b>${esc(p.name)}</b>${C.merchant&&(p.link||QR[p.id])?` — Marchand : <b>${esc(C.merchant)}</b>`:""}<div class="num"><span>${esc(p.number)}</span><button type="button" class="btn alt" data-cp="${esc(digits)}">Copier le numéro</button></div>
+     <button type="button" class="btn alt" data-cp="${amt}">Copier le montant (${fmt(amt)})</button>`;
+    if(p.link)h+=`<a class="btn pl" href="${esc(linkOf(p))}" target="_blank" rel="noopener">Payer ${fmt(amt)} ${esc(cur)} avec ${esc(p.name)}</a>`;
+    if(QR[p.id])h+=`<p>Ou scannez ce QR code avec l'application ${esc(p.name)} :</p><img class="qr" src="${QR[p.id]}" alt="QR code ${esc(p.name)}">`;
+    if(!p.link&&!QR[p.id])h+=`<p>Faites un transfert (dépôt) de <b>${fmt(amt)} ${esc(cur)}</b> au <b>${esc(p.number)}</b>.</p>`;
+    $("pp").innerHTML=h+`<p class="hint">⚠ Si le montant n'est pas pré-rempli dans l'application de paiement, saisissez exactement <b>${fmt(amt)} ${esc(cur)}</b>.</p></div>`;
+    $("pm").querySelectorAll("button").forEach(b=>b.onclick=()=>{buyMethod=b.dataset.m;panel()});
+    $("pp").querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>copyText(b.dataset.cp,b));};
+  const upd=()=>{const t=$("ty").value,y=+$("yr").value;buyType=t;buyYears=y;
+    $("s-iepp").style.display=t==="iepp"?"block":"none";$("s-svc").style.display=t==="service"?"block":"none";
+    const rn=$("ren").value==="1";$("s-new").style.display=rn?"none":"block";$("s-ren").style.display=rn?"block":"none";
+    $("amt").textContent=fmt(price())+" "+cur;$("amt2").textContent=(t==="iepp"?"Accès à tous les services de la circonscription":"Accès à un service")+" · "+y+" an"+(y>1?"s":"");panel()};
+  $("yr").value=String(buyYears);["ty","yr","ren"].forEach(i=>$(i).onchange=upd);upd();
+  $("f6").onblur=()=>circCheck($("f6"),$("cn"));$("f9").onblur=()=>circCheck($("f9"),$("cn2"));
+  $("pf").onchange=()=>{const f=$("pf").files[0],v=$("pv");if(f){v.src=URL.createObjectURL(f);v.style.display="block"}else v.style.display="none"};
+  $("go").onclick=async()=>{const er=$("er");er.textContent="";const t=$("ty").value;
+    try{const f=$("pf").files[0];if(!f)throw new Error("Joignez la capture d'écran de votre paiement.");
+      const b={type:t,years:+$("yr").value,method:buyMethod,nom:$("f2").value,tel:$("f3").value,ref:$("f5").value};
+      if(t==="service"){b.cid=$("f6").value;b.service=$("f7").value}else{b.iepp=$("f1").value;b.drena=$("f8").value;if($("ren").value==="1")b.cid=$("f9").value}
+      $("go").disabled=true;$("go").textContent="Envoi en cours…";b.proof=await shrink(f);
+      const j=await post("/api/request",b);ls.set(REQ,JSON.stringify(j));showGate("status")}
+    catch(e){er.textContent=e.message;$("go").disabled=false;$("go").textContent="Envoyer ma demande à l'administrateur"}};
+}
+
+/* ---------- Navigation Documents / Archive ---------- */
+let view="docs",AR=null,arYear=null,arErr="";
+function vnavDraw(){const n=$("vnav");if(!S){n.innerHTML="";return}
+  n.innerHTML=`<button class="vb${view==="docs"?" on":""}" data-v="docs">📋 Documents</button><button class="vb${view==="arch"?" on":""}" data-v="arch">🗄️ Archive</button>`;
+  n.querySelectorAll(".vb").forEach(b=>b.onclick=()=>setView(b.dataset.v))}
+function setView(v){view=v;$("docs").style.display=v==="docs"?"":"none";$("arch").style.display=v==="arch"?"block":"none";vnavDraw();window.scrollTo({top:0});if(v==="arch")loadArchive()}
+
+/* ---------- Archive des travaux, par année scolaire ---------- */
+const yl=y=>String(y).replace("-"," - ");
+const ico=n=>({pdf:"📕",doc:"📘",docx:"📘",odt:"📘",xls:"📗",xlsx:"📗",ods:"📗",csv:"📗",ppt:"📙",pptx:"📙",jpg:"🖼️",jpeg:"🖼️",png:"🖼️",webp:"🖼️"}[(n.split(".").pop()||"").toLowerCase()]||"📄");
+const fsize=b=>b>1048576?(b/1048576).toFixed(1)+" Mo":Math.max(1,Math.round(b/1024))+" Ko";
+const fdt=t=>new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"});
+const svcName=id=>{const s=SERVICES.find(x=>x.id===id);return s?s.name:id};
+const itemLabel=id=>{for(const s of SERVICES){const i=s.items.find(i=>i.id===id);if(i)return i.label}return""};
+async function loadArchive(){arErr="";try{AR=await call("/api/archive",{headers:auth()})}catch(e){if(e.status===401){lockApp();return}AR=null;arErr=e.message}drawArchive()}
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function snapCsv(s){const rows=["Année scolaire;Service;Document réalisé;Fait par;Date"];
+  s.items.forEach(i=>rows.push([yl(s.year),svcName(i.service),i.label,i.by,new Date(i.at).toLocaleDateString("fr-FR")].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+  saveBlob(new Blob(["\uFEFF"+rows.join("\n")],{type:"text/csv;charset=utf-8;"}),`bilan-${s.year}.csv`)}
+function drawArchive(){
+  const a=$("arch");if(!S){a.innerHTML="";return}
+  if(!AR){a.innerHTML=`<div class="empty"><div style="font-size:32px">📴</div><p><b>L'archive nécessite internet</b></p><p>${esc(arErr||"Connectez-vous pour consulter ou déposer des fichiers.")}</p><button class="btn" id="arr">Réessayer</button></div>`;$("arr").onclick=loadArchive;return}
+  const cur=S.schoolYear,iepp=S.role==="iepp";
+  const years=[...new Set([cur,...AR.files.map(f=>f.year),...AR.snapshots.map(s=>s.year)])].sort().reverse();
+  if(!arYear||!years.includes(arYear))arYear=cur;
+  const files=AR.files.filter(f=>f.year===arYear),snaps=AR.snapshots.filter(s=>s.year===arYear);
+  const row=f=>`<div class="afile"><span style="font-size:26px">${ico(f.name)}</span><div class="m"><b>${esc(f.title||f.name)}</b><small>${esc(f.name)} · ${fsize(f.size)} · ${esc(f.by)} · ${fdt(f.at)}${f.item?` · 📋 ${esc(itemLabel(f.item))}`:""}</small></div><button class="btn alt" data-dl="${f.id}">⬇</button><button class="btn alt" data-rm="${f.id}" style="color:#b91c1c">🗑</button></div>`;
+  let list="";
+  if(iepp){SERVICES.forEach(s=>{const fs=files.filter(f=>f.service===s.id);if(fs.length)list+=`<h4 style="margin:12px 0 2px;color:${s.c2}">${s.icon} ${esc(s.name)}</h4>`+fs.map(row).join("")})}else list=files.map(row).join("");
+  const sel=iepp?`<label>Service concerné</label><select id="as">${SERVICES.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>`:"";
+  a.innerHTML=`<div class="acard"><div class="ybar"><h3 style="margin:0">🗄️ Archive des travaux</h3><select id="ay">${years.map(y=>`<option value="${y}"${y===arYear?" selected":""}>Année scolaire ${yl(y)}</option>`).join("")}</select></div>
+   <p class="hint" style="margin:8px 0 0">Conservez ici tous les fichiers des travaux de l'année (PDF, photos, Word, Excel…). Ils restent sur le serveur, même si vous désinstallez l'application. Espace utilisé : ${fsize(AR.used)} sur ${fsize(AR.quota)}.</p></div>
+  <div class="acard"><h3>➕ Déposer un fichier dans l'année ${yl(arYear)}</h3>${sel}
+   <label>Document concerné (facultatif)</label><select id="ai"></select>
+   <label>Titre (facultatif)</label><input id="at" placeholder="Ex. Résultats du CEPE blanc">
+   <label>Fichier (10 Mo maximum)</label><input id="af" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.odt,.ods">
+   <p class="err" id="aer"></p><button class="btn" id="au">Archiver ce fichier</button></div>
+  <div class="acard"><h3>📁 Fichiers de l'année ${yl(arYear)} (${files.length})</h3>${list||`<p class="hint">Aucun fichier archivé pour cette année.</p>`}</div>
+  <div class="acard"><h3>📊 Bilans enregistrés — ${yl(arYear)}</h3>${snaps.map(s=>`<div class="afile"><span style="font-size:26px">📊</span><div class="m"><b>${s.scope==="all"?"Bilan de toute la circonscription":esc(svcName(s.scope))} : ${s.done}/${s.total} documents réalisés</b><small>Enregistré le ${fdt(s.at)} par ${esc(s.by)}</small></div><button class="btn alt" data-csv="${s.id}">⬇ CSV</button></div>`).join("")||`<p class="hint">Aucun bilan pour cette année. Il est créé quand vous clôturez l'année ci-dessous.</p>`}</div>
+  <div class="acard" id="cl"><h3>🔄 Nouvelle année : remise à zéro</h3><p class="hint" style="font-size:14px;margin:4px 0 10px">Vos cases cochées sont conservées d'une année sur l'autre, même après désinstallation ou mise à jour de l'application. Quand vous commencez une nouvelle année, vous les remettez vous-même à zéro, avec ou sans bilan archivé. Vos fichiers archivés ne sont jamais supprimés par cette action.</p>
+   <button class="btn" id="cb" style="background:#b91c1c">Clôturer ${yl(cur)} et remettre à zéro</button></div>`;
+  const fillItems=()=>{const sv=SERVICES.find(s=>s.id===(iepp?$("as").value:S.service));$("ai").innerHTML=`<option value="">— Aucun —</option>`+(sv?sv.items.map(i=>`<option value="${i.id}">${esc(i.label)}</option>`).join(""):"")};
+  fillItems();if(iepp)$("as").onchange=fillItems;
+  $("ay").onchange=e=>{arYear=e.target.value;drawArchive()};
+  a.querySelectorAll("[data-csv]").forEach(b=>b.onclick=()=>snapCsv(AR.snapshots.find(s=>s.id===b.dataset.csv)));
+  a.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{const f=AR.files.find(x=>x.id===b.dataset.dl),t=b.textContent;b.textContent="…";
+    try{const r=await fetch(API+"/api/archive/file?id="+f.id,{headers:auth()});if(!r.ok)throw new Error("Téléchargement impossible.");saveBlob(await r.blob(),f.name)}catch(e){alert(e instanceof TypeError?"Pas de connexion internet.":e.message)}b.textContent=t});
+  a.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const f=AR.files.find(x=>x.id===b.dataset.rm);if(!confirm("Supprimer définitivement « "+(f.title||f.name)+" » de l'archive ?"))return;
+    try{await post("/api/archive/delete",{id:f.id},auth());await loadArchive()}catch(e){alert(e.message)}});
+  $("au").onclick=async()=>{const f=$("af").files[0],er=$("aer");er.textContent="";if(!f){er.textContent="Choisissez un fichier.";return}if(f.size>10485760){er.textContent="Fichier trop lourd (10 Mo maximum).";return}
+    $("au").disabled=true;$("au").textContent="Envoi en cours…";
+    try{const r=await fetch(API+"/api/archive/upload",{method:"POST",headers:{...auth(),"Content-Type":"application/octet-stream","X-Name":encodeURIComponent(f.name),"X-Year":arYear,"X-Title":encodeURIComponent($("at").value),"X-Service":iepp?$("as").value:S.service,"X-Item":$("ai").value},body:f});
+      const j=await r.json().catch(()=>({}));if(r.status===401){lockApp();return}if(!r.ok)throw new Error(j.error||"Échec de l'envoi");await loadArchive()}
+    catch(e){er.textContent=e instanceof TypeError?"Pas de connexion internet : réessayez plus tard.":e.message;$("au").disabled=false;$("au").textContent="Archiver ce fichier"}};
+  $("cb").onclick=closeYear;
+}
+async function closeYear(){
+  const y=S.schoolYear;let archive=true;
+  if(!confirm(`Clôturer l'année ${yl(y)} ?\n\nOK = enregistrer d'abord le bilan dans l'archive, puis remettre vos cases à zéro.\nAnnuler = d'autres options.`)){
+    if(!confirm("Remettre à zéro SANS enregistrer le bilan ?\nCette action est définitive."))return;archive=false}
+  try{const r=await post("/api/archive/close",{year:y,archive},auth());queue=[];qsave();await refresh();await loadArchive();
+    alert(`Terminé : ${r.cleared} document(s) remis à zéro.`+(r.archived?`\nLe bilan ${yl(y)} est enregistré dans l'archive.`:""))}
+  catch(e){alert(e instanceof TypeError||e.status===0?"Connexion internet nécessaire pour clôturer l'année.":e.message)}
+}
+
+/* ---------- Écran d'accès ---------- */
+async function showGate(mode){
+  const g=$("gate");g.style.display="block";document.body.style.overflow="hidden";
+  let cfg={priceIepp:0,priceService:0,currency:"FCFA",instructions:"",payTo:"",contact:"",services:DEFAULT_SERVICES},down=false;try{cfg=await call("/api/config");if(!cfg.services||!cfg.services.length)cfg.services=DEFAULT_SERVICES}catch(e){down=true}
+  const saved=ls.get(REQ),tab=mode||(saved?"status":"code");
+  g.innerHTML=`<div class="gc"><div style="font-size:34px">🔐</div><h2>Référentiel IEPP</h2><p>Application réservée aux Inspections (IEPP) abonnées et à leurs services.</p>
+  <div class="gt"><button data-m="code" class="${tab=="code"?"on":""}">J'ai un code</button><button data-m="buy" class="${tab=="buy"?"on":""}">Obtenir l'accès</button>${saved?`<button data-m="status" class="${tab=="status"?"on":""}">Ma demande</button>`:""}</div>${down?`<div class="pay" style="background:#fef2f2;border-color:#fecaca">⚠ <b>Serveur injoignable.</b> L'application n'est pas reliée à son serveur, ou la connexion est coupée. Saisissez l'adresse du serveur :<input id="srv" placeholder="https://votre-serveur.onrender.com" value="${esc(API)}" style="margin-top:8px"><button class="btn" id="srvb" style="margin-top:8px">Enregistrer l'adresse</button></div>`:""}<div id="gb"></div></div><p class="alink"><a href="${esc(API)}/admin" target="_blank" rel="noopener" onclick="return adminLink(event)">🔐 Espace administrateur</a></p>`;
+  if(down)$("srvb").onclick=()=>{let v=$("srv").value.trim().replace(/\/$/,"");if(v&&!/^https?:\/\//.test(v))v="https://"+v;ls.set("iepp-ci-api",v);location.reload()};
+  g.querySelectorAll(".gt button").forEach(b=>b.onclick=()=>showGate(b.dataset.m));
+  const gb=$("gb");
+  if(tab==="code"){gb.innerHTML=`<label>Code d'accès</label><input id="cd" placeholder="IEPP-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><p class="err" id="er"></p><button class="btn" id="go">Activer l'application</button>`;
+    const go=async()=>{$("er").textContent="";try{const j=await post("/api/activate",{code:$("cd").value});ls.set(TOK,j.token);if(!await loadContent())$("er").textContent="Impossible de charger le contenu."}catch(e){$("er").textContent=e.message}};
+    $("go").onclick=go;$("cd").onkeydown=e=>e.key==="Enter"&&go()}
+  if(tab==="buy")renderBuy(gb,cfg,down);
+  if(tab==="status"){const r=JSON.parse(saved||"null");gb.innerHTML=`<p>Vérification…</p>`;if(!r)return;
+   try{const j=await call(`/api/status?id=${r.id}&secret=${r.secret}`);
+    if(j.status==="pending")gb.innerHTML=`<div class="pay">⏳ <b>Demande n° ${r.id} en attente de validation</b><br>L'administrateur vérifie votre paiement${j.type==="service"?` pour la circonscription « ${esc(j.iepp)} »`:""}. Revenez dans quelques instants.</div><button class="btn" id="rf">Actualiser</button>`;
+    if(j.status==="rejected")gb.innerHTML=`<div class="pay" style="background:#fef2f2;border-color:#fecaca">❌ <b>Demande refusée</b><br>${esc(j.note)}${cfg.contact?`<br>Contactez : ${esc(cfg.contact)}`:""}</div><button class="btn" id="nw">Faire une nouvelle demande</button>`;
+    if(j.status==="approved")gb.innerHTML=`<div class="okc">✅ Paiement validé !<br>Votre code d'accès :<code>${esc(j.code)}</code><small>Conservez-le : il sert à chaque installation ou réinstallation, sur tous vos appareils.</small></div>${j.type==="iepp"?`<div class="pay">🏫 <b>Code de votre circonscription : <code style="font-size:18px">${esc(j.cid)}</code></b><br>Communiquez-le à vos agents de service : il leur est demandé pour acheter leur code et être rattachés à votre IEPP.</div>`:""}<button class="btn" id="us">Entrer dans l'application</button><p class="err" id="er"></p>`;
+    if($("rf"))$("rf").onclick=()=>showGate("status");if($("nw"))$("nw").onclick=()=>{ls.del(REQ);showGate("buy")};
+    if($("us"))$("us").onclick=async()=>{try{const a=await post("/api/activate",{code:j.code});ls.set(TOK,a.token);ls.del(REQ);await loadContent()}catch(e){$("er").textContent=e.message}};
+   }catch(e){gb.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+}
+
+function adminLink(e){if(!API&&location.protocol==="file:"){e.preventDefault();alert("L'espace administrateur se trouve sur votre serveur.\n\nOuvrez l'adresse de votre serveur suivie de /admin (ex. https://votre-serveur.onrender.com/admin), ou enregistrez d'abord l'adresse du serveur dans l'application.");return false}return true}
+const _ad=$("adm");if(_ad)_ad.href=API+"/admin";
+/* ---------- Événements ---------- */
+$("list").addEventListener("click",e=>{const li=e.target.closest("li");if(li)toggle(li.dataset.id)});
+$("list").addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.matches("li")){e.preventDefault();toggle(e.target.dataset.id)}});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){active=b.dataset.id;tabs();render()}});
+$("q").addEventListener("input",e=>{query=e.target.value;render()});
+$("ess").addEventListener("change",e=>{onlyEss=e.target.checked;render()});
+$("print").onclick=()=>window.print();
+$("sync").onclick=async()=>{const b=$("sync");b.textContent="…";await syncAll();b.textContent="↻ Actualiser"};
+$("how").onclick=()=>alert("INSTALLER L'APPLICATION\n\n📱 Android (Chrome) : menu ⋮ > « Installer l'application » (ou « Ajouter à l'écran d'accueil »). Vous pouvez aussi installer le fichier APK fourni par votre administrateur.\n\n💻 PC / Mac (Chrome ou Edge) : cliquez sur l'icône d'installation ⊕ à droite de la barre d'adresse, ou menu ⋮ > « Installer Référentiel IEPP ».\n\n🍎 iPhone (Safari) : bouton Partager > « Sur l'écran d'accueil ».\n\nUne fois installée, l'application s'ouvre comme une vraie application, sans barre d'adresse.");
+addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&S){e.preventDefault();$("q").focus()}});
+$("rz").onclick=()=>{setView("arch");setTimeout(()=>{const c=$("cl");if(c)c.scrollIntoView({behavior:"smooth"})},600)};
+$("lock").onclick=()=>{if(confirm("Se déconnecter de cet appareil ?"))lockApp()};
+$("csv").onclick=()=>{
+  const rows=["Service;Document;Description;Essentiel;Fait;Fait par"];
+  SERVICES.forEach(s=>s.items.forEach(i=>rows.push([s.name,i.label,i.desc,i.essential?"Oui":"Non",checked[i.id]?"Oui":"Non",(meta[i.id]||{}).by||""].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";"))));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.join("\n")],{type:"text/csv;charset=utf-8;"}));
+  a.download="referentiel-iepp-cote-divoire.csv";document.body.appendChild(a);a.click();a.remove();
+};
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").style.display="inline-block"});
+$("inst").onclick=async()=>{if(dp){dp.prompt();dp=null;$("inst").style.display="none"}};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("online",()=>{online=true;netUI();syncAll()});addEventListener("offline",()=>{online=false;netUI()});
+document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState==="visible")syncAll()});
+setInterval(()=>{if(S&&document.visibilityState==="visible")syncAll()},60000);
+(async()=>{if(!await loadContent())showGate()})();
+</script>
+</body>
+</html>
