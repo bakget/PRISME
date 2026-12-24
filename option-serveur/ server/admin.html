@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Administration — Référentiel IEPP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:#9a3412;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}main{max-width:980px;margin:0 auto;padding:16px}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 12px;font-weight:600;background:#ea580c;color:#fff}
+button.g{background:#16a34a}button.r{background:#dc2626}button.n{background:#e2e8f0;color:#334155}
+input,textarea{font:inherit;padding:9px;border:1px solid #cbd5e1;border-radius:9px;width:100%}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px;color:#475569}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs button{background:#e2e8f0;color:#334155}.tabs button.on{background:#ea580c;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.req{border-top:1px solid #f1f5f9;padding:12px 0}.req:first-child{border:0}
+.pill{font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600}.p{background:#fef3c7;color:#92400e}.a{background:#dcfce7;color:#166534}.x{background:#fee2e2;color:#991b1b}
+.pf{max-width:220px;max-height:260px;border-radius:10px;border:1px solid #cbd5e1;cursor:zoom-in;margin-top:6px;display:block}.warn{color:#b91c1c;font-weight:700;font-size:13px}code{background:#fff7ed;padding:2px 7px;border-radius:6px;font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}small{color:#64748b}
+</style></head><body>
+<header><h1>🔐 Administration — Référentiel IEPP</h1><div><a href="/" style="color:#fff;margin-right:12px;font-size:14px">← Application</a><button class="n" id="out" style="display:none">Déconnexion</button></div></header>
+<main id="m"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let T=sessionStorage.getItem("adm"),D=null,tab="p";
+const fd=t=>t?new Date(t).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"—";
+async function api(p,b){const r=await fetch("/api/admin/"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json","X-Admin-Token":T||""},body:b?JSON.stringify(b):undefined});
+ const j=await r.json();if(r.status===401&&p!=="login"){T=null;sessionStorage.removeItem("adm");login("Session expirée.");throw 0}if(!r.ok)throw new Error(j.error||"Erreur");return j}
+function login(msg=""){$("#out").style.display="none";$("#m").innerHTML=`<div class="box" style="max-width:380px;margin:40px auto"><h2>Connexion</h2><p class="warn">${esc(msg)}</p><label>Mot de passe administrateur</label><input type="password" id="pw"><p><button id="go">Se connecter</button></p></div>`;
+ const go=async()=>{try{T=(await api("login",{password:$("#pw").value})).token;sessionStorage.setItem("adm",T);load()}catch(e){if(e)login(e.message)}};$("#go").onclick=go;$("#pw").onkeydown=e=>e.key==="Enter"&&go()}
+async function load(){try{D=await api("data");draw()}catch(e){if(e)alert(e.message)}}
+let SN={};const MN={wave:"Wave",om:"Orange Money",mtn:"MTN Money"},fmtm=n=>Number(n||0).toLocaleString("fr-FR")+" FCFA";
+function draw(){SN=Object.fromEntries(D.services.map(s=>[s.id,s.name]));$("#out").style.display="";const pend=D.requests.filter(r=>r.status==="pending").length;
+ $("#m").innerHTML=`<div class="tabs"><button data-t="p" class="${tab=="p"?"on":""}">Demandes (${pend} en attente)</button><button data-t="v" class="${tab=="v"?"on":""}">Services (${D.catalog.length})</button><button data-t="k" class="${tab=="k"?"on":""}">Circonscriptions (${D.circs.length})</button><button data-t="c" class="${tab=="c"?"on":""}">Codes (${D.codes.length})</button><button data-t="s" class="${tab=="s"?"on":""}">Réglages</button></div><div id="v"></div>`;
+ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+ const v=$("#v");
+ if(tab=="p")v.innerHTML=`<div class="box">`+(D.requests.map(r=>`<div class="req"><div class="row"><div><b>${esc(r.iepp)}</b> — ${esc(r.nom)} <span class="pill" style="background:#e0e7ff;color:#3730a3">${r.type=="iepp"?"IEPP · chef de circonscription":"Agent · "+esc(SN[r.service]||r.service)}</span> <span class="pill ${r.status=="pending"?"p":r.status=="approved"?"a":"x"}">${r.status=="pending"?"En attente":r.status=="approved"?"Validé":"Rejeté"}</span><br>
+ <small>📞 ${esc(r.tel)} · ${esc(MN[r.method]||"")} · Réf. paiement : <b>${esc(r.ref)}</b> · ${fd(r.createdAt)}</small><br><span>💰 Montant attendu : <b>${fmtm(r.amount)}</b> · durée ${r.years} an${r.years>1?"s":""}${r.renewal?` · <b style="color:#b45309">RENOUVELLEMENT</b> de ${esc(r.cid)}`:""}</span>${r.proof?`<br><img class="pf" data-pf="${r.id}" alt="Preuve de paiement" title="Cliquer pour agrandir">`:`<br><span class="warn">Aucune capture jointe</span>`}${r.type=="service"?`<br><small>Rattaché à la circonscription : <b>${esc(r.iepp)}</b> (${esc(r.cid)})</small>`:""}${r.type=="iepp"&&r.cid&&!r.renewal?`<br><small>Circonscription créée : <b>${esc(r.cid)}</b></small>`:""}${r.dupRef?`<br><span class="warn">⚠ Cette référence de paiement a déjà été utilisée dans une autre demande</span>`:""}${r.code?`<br>Code : <code>${esc(r.code)}</code>`:""}${r.note?`<br><small>Motif : ${esc(r.note)}</small>`:""}</div>
+ ${r.status=="pending"?`<div><button class="g" data-ap="${r.id}">✔ Valider</button> <button class="r" data-rj="${r.id}">✖ Rejeter</button></div>`:""}</div></div>`).join("")||"<p>Aucune demande.</p>")+`</div>`;
+ if(tab=="v")v.innerHTML=`<div class="box"><div class="row"><b>Catalogue des services et de leurs documents</b><button class="g" data-sa="">＋ Ajouter un service</button></div></div>`+D.catalog.map(sv=>`<div class="box"><div class="row"><div><span style="font-size:22px">${esc(sv.icon)}</span> <b>${esc(sv.name)}</b> <small>(${esc(sv.short)}) · ${sv.items.length} document(s)</small></div><div><button class="n" data-ia="${sv.id}">＋ Document</button> <button class="n" data-sa="${sv.id}">Modifier</button> <button class="r" data-sd="${sv.id}">Supprimer</button></div></div>
+ <details style="margin-top:8px"><summary style="cursor:pointer;color:#475569">Voir les documents</summary>${sv.items.map(i=>`<div class="req"><div class="row"><div>${esc(i.label)} ${i.essential?'<span class="pill a">Essentiel</span>':""}<br><small>${esc(i.desc)}</small></div><div><button class="n" data-ie="${sv.id}|${i.id}">Modifier</button> <button class="r" data-id2="${sv.id}|${i.id}">✖</button></div></div></div>`).join("")||"<small>Aucun document.</small>"}</details></div>`).join("");
+ if(tab=="k")v.innerHTML=`<div class="box">`+(D.circs.map(c=>`<div class="req"><b>${esc(c.name)}</b> <code>${esc(c.id)}</code><br><small>${c.drena?"DRENA "+esc(c.drena)+" · ":""}${c.agents} service(s) avec code actif · créée le ${fd(c.createdAt)}</small></div>`).join("")||"<p>Aucune circonscription : elle est créée à la validation d'une demande IEPP.</p>")+`</div>`;
+ if(tab=="c")v.innerHTML=`<div class="box">`+(D.codes.map(c=>`<div class="req"><div class="row"><div><code>${esc(c.code)}</code> <span class="pill ${c.valid?"a":"x"}">${c.revoked?"Désactivé":c.valid?"Actif":"Expiré"}</span><br><b>${esc(c.iepp)}</b> (${esc(c.cid)}) — ${esc(c.nom)} · ${esc(c.tel)}<br><small>${c.role=="iepp"?"Chef de circonscription":"Agent — "+esc(SN[c.service]||"")}</small><br><small>Valable ${c.years||1} an(s) · expire le ${fd(c.expiresAt)}</small></div>
+ <div><button class="${c.revoked?"g":"r"}" data-rv="${c.code}">${c.revoked?"Réactiver":"Désactiver"}</button></div></div></div>`).join("")||"<p>Aucun code.</p>")+`</div>`;
+ if(tab=="s"){const s=D.settings;const pr=(id,l,v)=>`<div><label>${l}</label><input id="${id}" type="number" value="${esc(v)}"></div>`;
+ v.innerHTML=`<div class="box"><b>Prix (${esc(s.currency)})</b><div class="grid">${pr("a1","Un service — 1 an",s.prices.service[1])}${pr("a2","Un service — 2 ans",s.prices.service[2])}${pr("a3","Toute l'IEPP — 1 an",s.prices.iepp[1])}${pr("a4","Toute l'IEPP — 2 ans",s.prices.iepp[2])}</div>
+ <p style="margin:16px 0 0"><b>Moyens de paiement</b></p>${s.payments.map(p=>`<div class="grid"><div><label>${esc(p.name)} — numéro</label><input id="pn_${p.id}" value="${esc(p.number)}"></div><div><label>${esc(p.name)} — lien de paiement</label><input id="pl_${p.id}" value="${esc(p.link)}" placeholder="(aucun)"></div></div>`).join("")}
+ <small>Les QR codes Wave et Orange Money affichés dans l'application sont les images du dossier <code>www</code> (qr-wave.jpg, qr-om.jpg) : remplacez-les si vous changez de compte marchand.</small>
+ <div class="grid"><div><label>Devise</label><input id="cur" value="${esc(s.currency)}"></div><div><label>Nom du marchand affiché</label><input id="mer" value="${esc(s.merchant)}"></div></div>
+ <label>Instructions affichées aux utilisateurs</label><textarea id="ins" rows="3">${esc(s.instructions)}</textarea><label>Contact / WhatsApp de l'administrateur</label><input id="ct" value="${esc(s.contact)}"><p><button id="sv">Enregistrer</button></p></div>`;
+ $("#sv").onclick=async()=>{try{const pay={};s.payments.forEach(p=>pay[p.id]={number:$("#pn_"+p.id).value,link:$("#pl_"+p.id).value});await api("settings",{pService1:$("#a1").value,pService2:$("#a2").value,pIepp1:$("#a3").value,pIepp2:$("#a4").value,currency:$("#cur").value,merchant:$("#mer").value,payments:pay,instructions:$("#ins").value,contact:$("#ct").value});alert("Réglages enregistrés.");load()}catch(e){alert(e.message)}}}
+ document.querySelectorAll("[data-pf]").forEach(async img=>{try{const r=await fetch("/api/admin/proof?id="+img.dataset.pf,{headers:{"X-Admin-Token":T}});img.src=URL.createObjectURL(await r.blob());img.onclick=()=>window.open(img.src,"_blank")}catch(e){}});
+ const act=(sel,attr,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{try{await fn(b.getAttribute(attr));load()}catch(e){if(e)alert(e.message)}});
+ const svc=id=>D.catalog.find(x=>x.id===id),itm=k=>{const[a,b]=k.split("|"),s=svc(a);return[s,s.items.find(i=>i.id===b)]};
+ act("[data-sa]","data-sa",async id=>{const o=id?svc(id):{name:"",short:"",icon:"📁"};const name=prompt("Nom complet du service :",o.name);if(!name)throw 0;const short=prompt("Nom court (onglet) :",o.short||name.slice(0,14));if(short===null)throw 0;const icon=prompt("Icône (un emoji) :",o.icon);if(icon===null)throw 0;await api("service-save",{id,name,short,icon})});
+ act("[data-sd]","data-sd",async id=>{if(!confirm("Supprimer ce service et ses documents ?"))throw 0;await api("service-delete",{id})});
+ act("[data-ia]","data-ia",async id=>{const label=prompt("Intitulé du document :");if(!label)throw 0;const desc=prompt("Description :","")||"";await api("item-save",{service:id,label,desc,essential:confirm("Pièce essentielle ? (OK = oui, Annuler = non)")})});
+ act("[data-ie]","data-ie",async k=>{const[sv,it]=itm(k);const label=prompt("Intitulé :",it.label);if(!label)throw 0;const desc=prompt("Description :",it.desc);if(desc===null)throw 0;await api("item-save",{service:sv.id,id:it.id,label,desc,essential:confirm("Pièce essentielle ? (OK = oui)")})});
+ act("[data-id2]","data-id2",async k=>{const[sv,it]=itm(k);if(!confirm("Supprimer « "+it.label+" » ?"))throw 0;await api("item-delete",{service:sv.id,id:it.id})});
+ act("[data-ap]","data-ap",async id=>{const rq=D.requests.find(x=>x.id===id);if(!confirm("Vérifiez la capture et l'ID de transaction.\nMontant attendu : "+fmtm(rq.amount)+" ("+rq.years+" an"+(rq.years>1?"s":"")+").\n\nPaiement bien reçu ?"))throw 0;const r=await api("approve",{id});alert("Code généré : "+r.code+(r.cid?"\nCirconscription : "+r.cid:"")+"\nValidité : "+r.days+" jours"+"\nIl apparaît dans l'application du demandeur. Vous pouvez aussi lui envoyer par WhatsApp/SMS.")});
+ act("[data-rj]","data-rj",async id=>{const note=prompt("Motif du rejet :","Paiement non retrouvé.");if(note===null)throw 0;await api("reject",{id,note})});
+ act("[data-rv]","data-rv",code=>api("revoke",{code}));}
+$("#out").onclick=()=>{T=null;sessionStorage.removeItem("adm");login()};
+T?load():login();
+</script></body></html>
