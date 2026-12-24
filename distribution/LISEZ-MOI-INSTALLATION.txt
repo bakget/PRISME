@@ -1,0 +1,10 @@
+PRISME — Plateforme de Ressources de l'IEPP (Côte d'Ivoire)
+
+PC : double-cliquez sur PRISME.html (il s'ouvre dans Chrome ou Edge) ou lancez l'installateur (.exe) si votre administrateur vous l'a fourni.
+Android : installez le fichier APK fourni par votre administrateur (autorisez « sources inconnues » si demandé).
+
+MISE À JOUR : installez la nouvelle version par-dessus l'ancienne. Vos données sont conservées
+(faites quand même une sauvegarde avant : onglet Échanges > Sauvegarder maintenant).
+Après la mise à jour, l'annonce orange affichée en haut de l'application disparaît toute seule.
+
+Aide : onglet « Aide » dans l'application, ou WhatsApp +225 07 09 13 45 97, e-mail bakayokosoualiho45@gmail.com
