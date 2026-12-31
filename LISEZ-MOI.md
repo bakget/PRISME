@@ -160,7 +160,7 @@ Le dossier `option-serveur/` contient la version précédente (serveur, validati
 - **Services** : documents cochés et fichiers de travail envoyés automatiquement (à l'ouverture, toutes les 3 minutes, après chaque modification, au retour d'internet). Les messages de l'IEPP arrivent dans « 📬 Messages de l'IEPP » (Échanges), avec un bandeau et un compteur.
 - **IEPP** : onglet Travail > « 👁 Reçus » : tout le travail des services en consultation seule (lecture, aperçu, impression, PDF, Word, CSV). Les services en retard sont signalés ; bouton « 📣 Relancer » : message dans l'application, WhatsApp, e-mail ou copie.
 - Sans internet, tout fonctionne et se synchronise au retour du réseau. Les codes d'essai ne synchronisent pas.
-- Non synchronisés : signatures, cachets et fichiers insérés (PDF, photos). L'envoi par fichier reste possible (Échanges).
+- Non synchronisés : signatures, cachets et photos des cartes scolaires (données d'élèves). L'envoi par fichier reste possible (Échanges).
 - **Chiffrement (recommandé)** : dans Échanges > Synchronisation automatique, l'IEPP génère un « mot de passe de circonscription » (🎲) et le communique aux services par un canal sûr. Données et messages sont chiffrés (AES-256) sur l'appareil avant l'envoi : le serveur ne voit que du contenu illisible. Mot de passe perdu = données du serveur irrécupérables. Il n'est pas inclus dans les sauvegardes.
 
 ## 💾 Conservation des données
@@ -173,3 +173,61 @@ Bouton des **trois traits** (en haut à droite, toujours visible) : ouvre un men
 
 ## 🚪 Se déconnecter
 Menu ☰ > **Se déconnecter** (dernière entrée, en rouge) : verrouille l'application et affiche l'écran d'accès. **Les données ne sont pas effacées** et la synchronisation s'arrête. Pour reprendre : saisir de nouveau son code d'accès (essai gratuit : bouton « ▶ Reprendre mon essai gratuit »). « Changer de code d'accès » reste disponible pour passer à un autre code.
+
+## 🔐 Zone administrateur
+L'onglet **🔐 Administrateur** n'existe que sur l'**écran d'accès** (là où l'on saisit le code). Il n'y a aucun bouton « Espace administrateur » dans le reste de l'application (pied de page, menu ☰). Pour l'ouvrir alors que l'application est déjà ouverte : menu ☰ > « Changer de code d'accès » ou « Se déconnecter ». Elle exige le fichier de clé et le mot de passe de l'administrateur. Le générateur autonome `admin/PRISME-admin-generateur.html` reste inchangé.
+
+## 🔁 Plusieurs comptes sur un même appareil (IEPP et Agent)
+- On peut se connecter en **IEPP**, puis **Se déconnecter / changer de compte** (menu ☰), puis saisir le code d'accès d'un **Agent** (service), et inversement.
+- **Il faut le code d'accès de chaque compte** : sans le code d'un compte, impossible d'y entrer. Se reconnecter au même compte exige aussi son code.
+- **Chaque compte garde ses propres données** (documents, fichiers de travail, fichiers insérés, messages, mot de passe de synchronisation) : rien n'est effacé ni mélangé quand on change. L'écran d'accès liste les comptes présents sur l'appareil, avec un bouton « Retirer » (qui efface les données de ce compte).
+- Le mot de passe de circonscription est repris automatiquement entre comptes de la même circonscription. L'essai gratuit ne se combine pas avec d'autres comptes.
+- La sauvegarde et la synchronisation concernent le compte connecté.
+
+## 🪪 Cartes scolaires des élèves (service Scolarité et Statistiques)
+Intégré au document **« Cartes scolaires et listes de classe »** (onglet Travail > Scolarité > Registre et inscriptions) : le fichier a les colonnes du modèle `liste_eleves.csv` (Nom, Prénoms, Matricule, Classe, École, IEPP, Année scolaire, Photo).
+- **Remplir la liste** : saisie, **⬆ Importer un CSV** (le modèle `liste_eleves.csv`, UTF-8 ou Excel/Windows-1252 ; colonnes reconnues par leur nom, dans n'importe quel ordre) ou **📥 Reprendre le registre matricule** (sépare « NOM Prénoms »).
+- **⬇ Modèle liste_eleves.csv** : télécharge le fichier modèle.
+- **🪪 Ouvrir les cartes** : aperçu des cartes 85,6 × 54 mm (10 par page A4), choix de la **classe**, de la **couleur** (7 teintes + libre) et du **modèle** (Classique, Bande latérale, Moderne), école / IEPP / année par défaut quand la colonne est vide.
+- **📷 Ajouter les photos** : sélection multiple ; chaque photo est retrouvée par la colonne « Photo », le matricule ou « NOM Prénoms ». On peut aussi toucher une photo dans l'aperçu. Les photos sont réduites (480 px) et gardées sur l'appareil (comprises dans la sauvegarde, pas dans l'Archive ni la synchronisation).
+- **🖨 Imprimer** (ordinateur) ou **💾 Enregistrer les cartes** (téléphone : fichier à ouvrir dans le navigateur puis imprimer ou « Enregistrer en PDF »). **📊 Exporter la liste CSV** au format du modèle.
+
+## 🧭 Organisation de l'application
+- **Menu ☰ par rubriques** (Naviguer, Outils, Année scolaire, Mon compte, Aide) : il reprend les actions qui étaient en pied de page (code d'accès, installation, nouvelle année). Pied de page épuré.
+- **Travail** : les fonctions sont des accordéons avec compteur « n/m créé(s) » (la première est ouverte, la recherche ouvre celles qui correspondent) ; les signatures et le cachet sont repliés en bas.
+- **Échanges** : Messages → Synchronisation → *Échange par fichier* (replié, secours) → Sauvegarde → Zone sensible.
+- **Téléphone** : l'en-tête est allégé (le paragraphe d'introduction est masqué).
+- **Stockage** : le menu ☰ indique le pourcentage de stockage utilisé et alerte à partir de 80 %.
+- Voir `ARCHITECTURE.md` (carte du projet) et `npm test` (55 contrôles automatiques).
+
+## 🎁 Zone d'essai gratuit
+L'onglet **🎁 Essai gratuit** de l'écran d'accès reste **visible tant que le programme d'essai est ouvert** (jusqu'au 31/12/2027, réglage `TRIAL` de `config.js`). Un seul essai par appareil : si l'essai a déjà été utilisé, l'onglet l'indique (dates, bouton « Reprendre mon essai » s'il est encore valable, ou « Obtenir l'accès »). L'essai peut démarrer même sur un appareil qui a déjà un compte (IEPP, Agent) : ce compte est mis de côté avec ses données, rien n'est effacé. Après la date de fin, l'onglet disparaît automatiquement.
+
+## ✨ Fonctions personnalisables (chaque service)
+Onglet **Travail** : on peut **➕ Nouvelle fonction**, puis dans chaque fonction **➕ Nouveau fichier** (avec un modèle de colonnes ou des colonnes de son choix), **✏️ Renommer** et **🗑 Supprimer** les fonctions et fichiers créés, ou **🙈 Masquer** une fonction du référentiel (ses documents passent dans « Autres documents », rien n'est perdu ; « Fonctions masquées » permet de la restaurer). Les fichiers créés sont marqués « Le vôtre ». Les fonctions sont sauvegardées avec le compte et retrouvées après réinstallation (synchronisation).
+
+## ⚙️ Services de l'IEPP (créer, modifier, masquer, supprimer)
+Pour l'IEPP : **⚙️ Gérer les services** (onglet Travail ou menu ☰ > Outils). **Nouveau service** (nom, nom court, icône, couleur), **✏️ modifier** (aussi les services du référentiel : nom, icône, couleur), **🙈 masquer** un service du référentiel (réversible, données conservées) ou **🗑 supprimer** un service créé (avec ses fonctions et fichiers, après confirmation).
+Limite : un service créé par l'IEPP est **réservé à l'IEPP** (il n'a pas de code d'agent). Pour donner un code à un nouveau service d'agent, ajoutez-le à `www/catalogue.js` puis demandez à l'administrateur de générer ses codes. Les agents voient toujours le référentiel d'origine.
+
+## 👁 L'IEPP consulte, il ne modifie pas le travail des services
+- **Consultation seule** : l'IEPP ne peut ni cocher les documents ni modifier les fichiers des services (Examens, Scolarité, Finances…). Il les lit, les imprime et les exporte (PDF, Word, CSV) depuis **Travail > 👁 Reçus**. Il modifie seulement **son propre service** (la Direction) et les **services qu'il crée**.
+- **✅ Marquer comme terminé** : dans chaque fichier de travail, l'agent indique « terminé » (ou « Rouvrir »). Le statut est synchronisé.
+- **Vue Reçus** : pour chaque service, chaque **fonction** affiche « ✅ Terminé », « ⏳ À terminer » (n/m fichiers) ou « ⚠ Rien reçu », avec ses fichiers.
+- **📣 Relancer le service ou la fonction** : message prérempli (fonction, fichiers restant à terminer), envoyé **dans l'application** (zone « Messages de l'IEPP » du service), par **WhatsApp** ou par **e-mail**. Les numéros et adresses du chargé du service ou de la fonction sont mémorisés. La dernière relance est affichée.
+
+## 📎 Tous les travaux synchronisés, fichiers insérés compris
+- Les **fichiers de travail**, les **documents cochés**, le statut « terminé » **et les fichiers insérés** (PDF, Word, Excel, images…) sont envoyés automatiquement à l'IEPP, chiffrés avec le mot de passe de circonscription. L'IEPP les consulte dans **Travail > 👁 Reçus** (bouton « ⬇ Télécharger » dans chaque fichier de travail, ou dans « Fichiers insérés par le service »).
+- **Limites** : 5 Mo par fichier (au-delà : indiqué « trop lourd », non synchronisé), 100 fichiers par compte. Les photos des cartes scolaires et les signatures ne sont pas envoyées.
+- **Rapidité** : envoi 20 secondes après une modification, à l'ouverture, toutes les 3 minutes, au retour d'internet et quand l'application passe en arrière-plan. L'IEPP peut actualiser (🔄) ; l'écran Travail de chaque agent indique « ✅ synchronisé avec l'IEPP », « ⏳ en attente » ou « ⚠ non configurée ».
+- **Réinstallation** : les fichiers insérés sont retrouvés sur le serveur.
+- **Serveur Firebase** : les fichiers sont stockés dans **Cloud Storage** (forfait Blaze, déjà requis).
+
+## 🎨 Couleurs et apparence (pour tous les utilisateurs)
+Menu ☰ > Outils > **Couleurs et apparence**. Chaque utilisateur personnalise l'aspect **de son compte** (avec sa sauvegarde), sans internet :
+- **Éléments** : fond de la page, texte principal, titres, texte discret, en-tête (début et fin du dégradé, texte), fond des cartes, bordures, boutons et accents, texte des boutons.
+- **Outil de couleurs** (dans l'esprit de ColorHexa) : saisie libre (`#ff0033`, `rgb 244 55 66`, `hsl(279,13%,20%)`, « rouge foncé »), sélecteur et curseurs, conversions (hexadécimal, RVB, CMJN, TSL, TSV, binaire), **palettes** (complémentaire, analogue, triadique, tétradique, complémentaire partagé, monochrome, nuances, teintes) et **mélange / dégradé** de deux couleurs.
+- **Aperçu en direct**, **7 thèmes prêts** (PRISME, Côte d'Ivoire, Océan, Forêt, Violet, Sombre, Contraste élevé) et **contrôle de lisibilité** (contraste WCAG) : un thème rendant un texte illisible ne peut pas être enregistré ; « Corriger automatiquement » propose une couleur lisible.
+- **Partager** : « Copier mon thème » donne un code `THM1.…` à coller sur un autre appareil ou chez un collègue.
+- **Secours** : « Couleurs d'origine » dans l'outil, ou ajouter `#reset-couleurs` à l'adresse de l'application.
+- Les couleurs des services de l'IEPP se règlent dans ⚙️ Gérer les services. Les bandeaux d'alerte (rouge, vert, orange) gardent leurs couleurs.
